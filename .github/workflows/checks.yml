@@ -5,6 +5,10 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-latest
+    # Keep this image aligned with @playwright/test in package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
@@ -20,6 +24,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
       - run: npm run build
+      - run: npm run test:e2e
+        env:
+          BLOOM_TEST_PRODUCTION: "1"
