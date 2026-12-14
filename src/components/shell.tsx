@@ -3,29 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, CalendarDays, CircleCheckBig, Flower2, House, Settings, Timer } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { civilDay } from "@/domain/days";
-import { FloralCorner } from "./flowers";
-import { BottomSheet, EmptyState, IconButton, Select, Skeleton, Toast } from "./ui";
-
-type Task = { id: string; title: string; notes: string; day: number; done: boolean };
-type Workspace = {
-  today: number;
-  day: number;
-  select: (day: number) => void;
-  sunday: boolean;
-  tasks: Task[];
-  setTasks: Dispatch<SetStateAction<Task[]>>;
-  notify: (message: string) => void;
-  nickname: string;
-};
-
-const WorkspaceContext = createContext<Workspace | null>(null);
-export function useWorkspace() {
-  const value = useContext(WorkspaceContext);
-  if (!value) throw new Error("Missing shell layout");
-  return value;
-}
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { fictionalWorkspace, type PrototypeRepository } from "@/client/prototype";
+import { WorkspaceProvider } from "@/client/workspace";
+import { SettingsBody, NotificationsBody } from "./preferences";
+import { BottomSheet, ErrorState, IconButton, Skeleton, Toast } from "./ui";
 
 const links = [
   ["/", "Home", House], ["/calendar", "Calendar", CalendarDays], ["/tasks", "Tasks", CircleCheckBig],
@@ -37,23 +19,19 @@ export function Shell({ name, nickname, zone, children }: {
 }) {
   const path = usePathname();
   const [panel, setPanel] = useState<"Settings" | "Notifications" | null>(null);
-  const [today, setToday] = useState<number>();
-  const [selected, select] = useState<number>();
-  const [sunday, setSunday] = useState(false);
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [repo,setRepo] = useState<PrototypeRepository>();
+  const [failed,setFailed] = useState(false);
+  const [attempt,retry] = useState(0);
   const [message, notify] = useState("");
   const dismiss = useCallback(() => notify(""), []);
 
   useEffect(() => {
-    const refresh = () => setToday(civilDay(new Date(), zone));
-    refresh();
-    const timer = setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [zone]);
+    let alive = true;
+    fictionalWorkspace(new Date(),zone,nickname).then(value => {
+      if (alive) setRepo(value);
+    }).catch(() => {if (alive) setFailed(true);});
+    return () => {alive = false;};
+  }, [zone,nickname,attempt]);
 
   return <div className="shell" onClickCapture={event => {
     // WebKit may leave focus on the previous control after a pointer click.
@@ -73,34 +51,25 @@ export function Shell({ name, nickname, zone, children }: {
         </svg>
         {name}
       </Link>
+      <span className="preview-label">Fictional data</span>
       <div className="ml-auto flex gap-1">
-        <IconButton label="Notifications" aria-haspopup="dialog" onClick={() => setPanel("Notifications")}><Bell/></IconButton>
-        <IconButton label="Settings" aria-haspopup="dialog" onClick={() => setPanel("Settings")}><Settings/></IconButton>
+        <IconButton label="Notifications" disabled={!repo} aria-haspopup="dialog" onClick={() => setPanel("Notifications")}><Bell/></IconButton>
+        <IconButton label="Settings" disabled={!repo} aria-haspopup="dialog" onClick={() => setPanel("Settings")}><Settings/></IconButton>
       </div>
     </header>
-    <main id="content" tabIndex={-1}>
-      {today === undefined ? <Skeleton/> : (
-        <WorkspaceContext.Provider value={{ today, day: selected ?? today, select, sunday, tasks, setTasks, notify, nickname }}>
-          {children}
-        </WorkspaceContext.Provider>
-      )}
-    </main>
+    {repo ? <WorkspaceProvider repo={repo} zone={zone} notify={notify}>
+      <main id="content" tabIndex={-1}>{children}</main>
+      {panel && <BottomSheet title={panel} onClose={() => setPanel(null)}>
+        {panel === "Settings" ? <SettingsBody close={() => setPanel(null)}/> : <NotificationsBody/>}
+      </BottomSheet>}
+    </WorkspaceProvider> : failed ?
+      <ErrorState message="Couldn’t load fictional records." retry={() => {setFailed(false);retry(v=>v+1);}}/> : <Skeleton/>}
     <nav aria-label="Main" className="dock">
       {links.map(([href, label, Icon]) =>
         <Link href={href} key={href} aria-current={path === href ? "page" : undefined}>
           <span><Icon size={23} aria-hidden/></span>{label}
         </Link>)}
     </nav>
-    {panel && <BottomSheet title={panel} onClose={() => setPanel(null)}>
-      {panel === "Settings" ? <div className="grid gap-5">
-        <p>Hi, {nickname}! Your dates follow {zone}.</p>
-        <Select label="Start the week on" value={sunday ? "Sunday" : "Monday"}
-          onChange={e => setSunday(e.target.value === "Sunday")}>
-          <option>Monday</option><option>Sunday</option>
-        </Select>
-        <p className="text-meta text-muted">Settings and tasks stay in this tab until you reload.</p>
-      </div> : <EmptyState art={<FloralCorner className="w-20"/>} title="All caught up">No notifications right now.</EmptyState>}
-    </BottomSheet>}
     <Toast message={message} dismiss={dismiss}/>
   </div>;
 }

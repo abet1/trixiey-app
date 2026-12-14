@@ -2,7 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { changeMonth, formatDay, offset, weekOf } from "@/domain/days";
-import { useWorkspace } from "./shell";
+import { useWorkspace } from "@/client/workspace";
+import { dayPlan } from "@/domain/planner";
 import { IconButton } from "./ui";
 
 function Heading({ monthly = false }: { monthly?: boolean }) {
@@ -20,19 +21,21 @@ function Heading({ monthly = false }: { monthly?: boolean }) {
 }
 
 function Day({ value, monthly = false }: { value: number; monthly?: boolean }) {
-  const { day, today, select, tasks } = useWorkspace();
-  const hasTasks = tasks.some(t => !t.done && t.day === value);
+  const { day, today, select, data } = useWorkspace();
+  const {classes,events,tasks} = dayPlan(data,value);
+  const hasTasks = tasks.some(t => !t.completedAt);
+  const hasEvents = !!(classes.length + events.length);
   return <button className="day" aria-current={value === today ? "date" : undefined}
-    aria-label={formatDay(value, {dateStyle: "full"}) + (hasTasks ? ", open tasks" : "")}
+    aria-label={formatDay(value, {dateStyle: "full"}) + (hasTasks ? ", open tasks" : "") + (hasEvents ? ", scheduled" : "")}
     aria-pressed={day === value} onClick={() => select(value)}>
     {!monthly && <span>{formatDay(value, {weekday:"short"})}</span>}
     <strong>{new Date(value).getUTCDate()}</strong>
-    {hasTasks && <i/>}
+    {(hasTasks || hasEvents) && <i/>}
   </button>;
 }
 
 export function Week() {
-  const { day, sunday } = useWorkspace();
+  const { day, settings:{sunday} } = useWorkspace();
   return <section aria-label="Week">
     <Heading/>
     <div className="week">
@@ -42,7 +45,7 @@ export function Week() {
 }
 
 export function Month() {
-  const { day, sunday } = useWorkspace();
+  const { day, settings:{sunday} } = useWorkspace();
   const date = new Date(day);
   const start = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
   const count = new Date(offset(changeMonth(start, 1), -1)).getUTCDate();

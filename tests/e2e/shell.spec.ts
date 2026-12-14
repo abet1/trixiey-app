@@ -15,7 +15,7 @@ for (const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024]
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(await page.locator("nav").evaluate(nav => nav.getBoundingClientRect().bottom)).toBeLessThanOrEqual(height);
       if (process.env.BLOOM_SCREENSHOTS && info.project.name === "chromium") {
-        await page.screenshot({ path: `out/phase02/${width}-${name}.png` });
+        await page.screenshot({ path: `out/phase03/${width}-${name}.png` });
       }
     }
   });
@@ -33,7 +33,7 @@ test("settings, calendar, and the in-memory task flow", async ({page}) => {
   await expect(button("Settings")).toBeFocused();
   await expect(page.locator(".day").first()).toContainText("Sun");
   await button("Notifications").click();
-  await expect(dialog).toContainText("All caught up");
+  await expect(dialog).toContainText("Due soon");
   await button("Close").click();
   await button("Next week").click();
   await button("Today").click();
@@ -46,7 +46,8 @@ test("settings, calendar, and the in-memory task flow", async ({page}) => {
   await expect(page.getByText("Task added")).toBeVisible();
   await button("Dismiss").click();
   await page.getByRole("link",{name:"Tasks"}).click();
-  await page.getByRole("checkbox").check();
+  await page.getByRole("searchbox").fill("Practice quiz");
+  await page.getByRole("checkbox",{name:"Practice quiz"}).check();
   await expect(page.getByRole("progressbar")).toHaveAttribute("value","1");
   await page.getByRole("tab",{name:"All"}).focus();
   await page.keyboard.press("ArrowLeft");
@@ -80,6 +81,7 @@ test("focus controls and garden guide work with reduced motion", async ({page}) 
   await expect(page.getByRole("timer")).toHaveText("24:59");
   await page.getByRole("button",{name:"Pause"}).click();
   await page.getByRole("button",{name:"Reset timer"}).click();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();
   await expect(page.getByRole("timer")).toHaveText("25:00");
   await page.getByRole("link",{name:"Garden"}).click();
   await page.getByRole("button",{name:"Tulip"}).click();

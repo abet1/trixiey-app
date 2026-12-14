@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 const environment = z.object({
+  // Phase 03 is a prototype-only build. A different mode must never load samples.
+  BLOOM_DATA_MODE: z.literal("prototype").optional(),
   APP_ORIGIN: z.string().refine((value) => {
     const url = URL.parse(value);
     if (!url || !["http:", "https:"].includes(url.protocol)) return false;

@@ -1,5 +1,13 @@
 # Architecture
 
+## Phase 03 prototype boundary
+
+The runnable UI is a self-contained fictional prototype. `src/domain/repository.ts` defines the async AcademicRepository contract shared with the future server implementation. It supports typed list, get, save and archive operations. New aggregates receive IDs and timestamps. Updates and archives check the prior ID and revision. The future Sheets adapter will join task and subtask rows, map settings and profile fields, and project session summaries from validated intervals. Transport credentials and delivery records stay outside this contract.
+
+`src/client/prototype.ts` implements this contract with one in-memory instance per mounted shell. Its local snapshot and subscription helpers feed React through `src/client/workspace.tsx`. Day plans and activity are projections of those records. Archive removes a record from the preview. Reload discards all edits. There is no durable archive, network I/O, credential-dependent branch or fallback on backend failure.
+
+The shell explicitly instantiates the fictional adapter. The build rejects any specified BLOOM_DATA_MODE other than prototype. A future live build must replace this composition root with authorized server services, keep the Sheets adapter server-only and exclude the fixtures from the client bundle. The remaining sections describe that future target.
+
 ## Proposed tree from Phase 01 onward
 
     docs/                           planning and living contracts

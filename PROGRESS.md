@@ -94,3 +94,49 @@ Captured 30 Chromium viewport screenshots under ignored `out/phase02` (five rout
 The browser runs do not verify physical iPhone insets, iOS keyboard behavior, VoiceOver or standalone mode. No production account checks were run. No credentials are needed to preview locally. [GitHub Actions](https://github.com/abet1/trixiey-app/actions/workflows/checks.yml) records hosted checks separately for each push.
 
 **Stopped after Phase 02.**
+
+## Phase 03 · 2026-12-15 · Interactive frontend prototype
+
+The requested prototype supersedes the original Phase 03 storage milestone. Preserved the five-tab shell, welcome route, local fonts, original SVGs and Phase 02 controls. Added the [typed repository boundary](docs/ARCHITECTURE.md#phase-03-prototype-boundary), an in-memory implementation and a single reactive workspace. No new dependencies or external services.
+
+**Fictional data only.** The four Psychology subjects, weekly classes, rooms, professors, deadlines, letters and prior sessions are examples relative to the current Manila day. They do not describe Gom’s actual university records. This build displays a persistent label. No credentials are needed. Any supplied BLOOM_DATA_MODE other than prototype fails configuration validation. No API or failed backend request can switch to mock records.
+
+### Manual review
+
+From this checkout verify `npm.cmd prefix` matches the project path. Follow [README](README.md#run-locally) for fresh installation. Run `npm.cmd run dev` and open [Home](http://localhost:3000). Use a single tab and fictional entries throughout. A full reload restores the examples.
+
+1. Check the greeting, daily progress and focus total. Select a day in the week strip to see its schedule and tasks. Scroll for deadlines, the next exam and the rotating note.
+2. In Calendar switch between Month, Week and Agenda. Add an exam for today. Check the Home countdown, rename it by opening the schedule entry and confirm deletion. The next exam should return. Try an end time before the start to see validation.
+3. In Tasks search for working memory. Tap the title to edit the due date, notes, priority and subtasks. Use the sliders to filter and sort. Check the parent, review Home, Calendar and notifications, then reopen it. Search for a nonexistent title to see the empty state. Cancel and then confirm removal of a test task.
+4. In Focus set one-minute durations, select a subject and start. Pause and resume, then visit Garden before completion. One completed focus adds one flower and updates weekly minutes. A break adds no flower. Inspect session history, milestones and the reset confirmation.
+5. Open the gear. Add a semester, choose it as the default, create a subject and schedule a weekly class within the term. Check Home and Calendar. Overlaps require confirmation. Linked records block removal. Open Letters, toggle reminder settings, test quiet hours, edit the nickname and read About Bloom.
+
+### Checks and screenshots
+
+Verified on Windows with the existing dependencies. Reproduce the local run in PowerShell with port 3173 free.
+
+```powershell
+$env:NEXT_TELEMETRY_DISABLED='1'
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run test
+npm.cmd run build
+$env:BLOOM_TEST_PRODUCTION='1'
+$env:BLOOM_SCREENSHOTS='1'
+npm.cmd run test:e2e -- --workers=2
+```
+
+| Gate | Final result |
+| --- | --- |
+| ESLint, strict TypeScript | Both passed. Corrected an initial calendar syntax error. |
+| Vitest | 26/26 passed, including fixture isolation, revision conflicts, term boundaries, task projections, mode rejection and session credit. |
+| Next.js production build | Passed. No Google configuration required. |
+| Playwright | 32/32 passed across Chromium and WebKit. The first task test matched two progress labels. Both are now asserted separately. Terminal color warnings only. |
+
+Captured 37 Chromium screenshots in ignored `out/phase03/`. Primary names use `<width>-<route>.png` for Home, Calendar, Tasks, Focus and Garden at 320, 375, 390, 430, 768 and 1440 px. Secondary images are `390-Subjects.png`, `390-Class-schedule.png`, `390-Semester-management.png`, `390-Letters.png`, `390-Notifications.png`, `390-Settings.png` and `390-About-Bloom.png`. Reviewed representative mobile and tablet captures. Adjusted the narrow header and checked `320-Home.png` and `320-Tasks.png` again. The automated checks also cover enlarged type and landscape navigation.
+
+### Limitations
+
+No authentication, Sheets, device notifications, offline persistence, real letters or background alarm guarantee. Use localhost or HTTPS for browser UUID support. Each instance is temporary. Weekly edits apply to the full series. The prototype credits completed sessions to their finish date and displays the ten most recent blooms while retaining the full count. Physical iPhone, VoiceOver and deployment remain untested. [GitHub Actions](https://github.com/abet1/trixiey-app/actions/workflows/checks.yml) reports hosted checks for each push. The loading skeleton and retry state handle initialization. The live data path and account controls remain deferred.
+
+**Stopped after Phase 03.**
