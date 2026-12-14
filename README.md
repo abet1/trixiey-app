@@ -4,7 +4,7 @@
 
 A private, iPhone-first academic planner for Trixiey (Gom), a BS Psychology student. Bloom will bring her timetable, assignments, focus sessions and a little garden together in a Safari-installable web app.
 
-**Phase 01 · Foundation.** The public route shows only a floral welcome, Bloom and the tagline. There is no authentication, spreadsheet connection, PWA installation or academic functionality yet.
+**Phase 02 · Design system and shell.** Open Home at `/` or the original welcome at `/welcome`. Explore Calendar, Tasks, Focus and Garden via the bottom bar. This public UI preview has no authentication or backend. Use synthetic entries only. Tasks and settings reset on reload, and leaving Focus clears its timer.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ npm run dev
 
 Visit [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C. No credentials or environment files are required. Optionally copy `.env.example` to `.env.local` to specify APP_ORIGIN, an HTTP(S) origin without a path. The Next config validates settings with Zod and reports only invalid field names.
 
-Edit `config/personalization.ts` for the server-only defaults. Only appName and tagline are rendered. The GitHub repository is public by owner choice, so the supplied recipient details are visible in source. Never add secrets, letters, schedules or account information. Imports use `@/*` for src and `@config/*` for config.
+Edit `config/personalization.ts` for the server-only defaults. The shell uses the app name, tagline, nickname and timezone. The GitHub repository is public by owner choice, so the supplied recipient details are visible in source. Never add secrets, letters, schedules or account information. Imports use `@/*` for src and `@config/*` for config.
 
 ## Verify and preview
 
@@ -63,4 +63,4 @@ Node 24.14.0, npm 11.1.0 for local scripts and npm 11.21.3 for lockfile resoluti
 | Who can access data? | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) |
 | How will setup and handover work? | [Deployment guide](docs/DEPLOYMENT_GUIDE.md) |
 
-Future phases plan Google Sign-In and a private Google spreadsheet on Vercel Hobby. The cost goal is zero recurring spend within free quotas. Start Phase 02 only on an explicit request.
+Future phases plan Google Sign-In and a private Google spreadsheet on Vercel Hobby. The cost goal is zero recurring spend within free quotas. Await a separate request before starting another phase.

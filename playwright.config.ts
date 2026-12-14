@@ -10,7 +10,9 @@ export default defineConfig({
     { name: "webkit", use: { browserName: "webkit" } },
   ],
   webServer: {
-    command: "npm run dev -- --hostname 127.0.0.1 --port 3173",
+    command: process.env.BLOOM_TEST_PRODUCTION
+      ? "npm run start -- --hostname 127.0.0.1 --port 3173"
+      : "npm run dev -- --hostname 127.0.0.1 --port 3173",
     url: baseURL,
     timeout: 120_000,
   },

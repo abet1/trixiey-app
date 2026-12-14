@@ -32,3 +32,32 @@ Use a 4 px spacing unit, 16 px page gutters and card padding, 12 px internal gap
 - Use 150–220 ms fades or small growth transitions only after interaction. Reduced motion removes movement and animated progress. No autoplay or flashing.
 
 Verify at 320, 375, 390 and 430 CSS px, landscape, 200% text, keyboard and VoiceOver. Require readable wrapping, visible focus, reachable actions and no page-level horizontal overflow.
+
+## Phase 02 implementation
+
+Use the theme in `src/app/globals.css`. Tailwind generates utilities from the same variables used by component CSS. Nunito Variable and Playfair Display Variable load from local Fontsource packages with their licenses. No external font requests.
+
+| Purpose | Tokens and examples |
+| --- | --- |
+| Text and surfaces | `text-coffee`, `text-muted`, `text-action`, `bg-cream`, `bg-vanilla`, `bg-butter`, `border-line`. Use `border-control` for field edges. |
+| Feedback | `text-error` with explicit field messages, `bg-success` for progress, native checked state and text for completion. |
+| Type | Nunito body, `text-meta` 14/20, Playfair `text-section` 20/28 and `text-title` 28/36. The greeting scales with viewport width. |
+| Space | `--spacing` is 0.25rem. Use `p-gutter`, `gap-section`, `min-h-touch` and `min-w-touch` for 16 px padding, 24 px rhythm and 44 px minimum targets at default settings. |
+| Shape and elevation | `rounded-field`, `rounded-card`, `rounded-panel`, `shadow-lift` for navigation and toast, `shadow-modal` for overlays. |
+| Interaction | `--color-focus` and `--outline-width-ring` for a 3 px focus ring. Reduced motion removes press scaling and transitions. |
+
+### Component guide
+
+Import shared client controls from `@/components/ui`. Button defaults to a non-submit action. IconButton requires a label. Card supplies structure without elevation. Input, Select and TextArea link labels and errors with generated IDs. Checkbox wraps its label to enlarge the target. ProgressBar requires a descriptive label and a positive maximum.
+
+Mount Dialog, BottomSheet or ConfirmationDialog conditionally. Native modal behavior keeps focus within the overlay, Escape closes it and the opener receives focus again when present. Sheets sit above the bottom inset on phones and center on larger screens. Tabs accept labeled panels and support Left, Right, Home and End. Toast uses a polite live region for brief, noncritical feedback. Skeleton has an accessible loading status. EmptyState provides a heading and guidance. ErrorState pairs an alert with a retry action.
+
+### Shell and artwork
+
+The shared layout keeps one readable column up to 52rem wide. The labeled dock stays at the bottom with safe-area clearance and becomes a narrower floating bar at 40rem. Header buttons open temporary settings and notification sheets. Home combines the greeting, a focus shortcut, a week selector and a task summary. Calendar provides a month grid. The active day is filled, today is marked and task dots include accessible text.
+
+Use `Flower`, `FlowerHead`, `FloralCorner` and `Mascot` from `@/components/flowers`. Home uses a single illustrated scene from `meadow.tsx`. Garden pairs each species with a text label. The empty task list uses a notebook drawing. SVGs are decorative and excluded from the accessibility tree.
+
+### Visual checks
+
+Playwright captures each primary route in Chromium when `BLOOM_SCREENSHOTS=1` is set. Images stay local under ignored `out/phase02/<width>-<route>.png`. The same width checks run in WebKit. See [Progress](../PROGRESS.md) for the verified build, screenshot review and manual-device limitations.

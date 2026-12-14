@@ -54,3 +54,43 @@ See [README](README.md) for exact versions and local startup steps. Node 24.14.0
 Checked the static client files, welcome HTML and React payload for name, nickname and degree. No matches. No Google or Vercel setup needed. Follow the [local commands](README.md#run-locally) from the repository root. GitHub Actions results are separate from these local checks.
 
 **Phase 01 stops here.** No Phase 02 work started.
+
+## Phase 02 · 2026-12-15 · Design system and application shell
+
+The user specified UI work for Phase 02, superseding the original access milestone. Reviewed the project files, documentation and installed Next.js routing guides. Updated the roadmap to keep access control pending before any private data is enabled. No dependency changes, real records, credentials, persistence, server operations or deployments.
+
+- Built [design tokens and components](docs/DESIGN_SYSTEM.md), original illustrations for five species, a sunflower mascot, floral corners, notebook art and a meadow greeting. Kept the locally served Nunito and Playfair Display fonts.
+- Home uses `/` with a `/home` redirect. The previous welcome remains at `/welcome`. The shared shell provides a skip link, settings and notification sheets, and persistent labeled navigation to Home, Calendar, Tasks, Focus and Garden.
+- The shell intentionally displays Gom and the Manila timezone. Anyone accessing this preview can see them. Use synthetic tasks only. Weekly and monthly selection, temporary tasks and week-start preference share in-memory state. Reloading resets it. Focus previews a timer without recovery or history. Garden shows a guide without awarding flowers. Notifications do not request permission or send anything.
+
+### Reproduce the checks
+
+From the repository root on Windows with the existing dependencies and Playwright browsers installed, confirm that `npm.cmd prefix` prints this checkout. For a fresh install see [README](README.md#run-locally). Run these commands in PowerShell.
+
+```powershell
+$env:NEXT_TELEMETRY_DISABLED='1'
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run test
+npm.cmd run build
+$env:BLOOM_TEST_PRODUCTION='1'
+$env:BLOOM_SCREENSHOTS='1'
+npm.cmd run test:e2e -- --workers=2
+```
+
+| Local check | Outcome |
+| --- | --- |
+| ESLint and strict typecheck | Both passed, no warnings or diagnostics. |
+| Vitest | 22/22 passed, including 13 contrast pairs, 3 date cases and 6 environment cases. |
+| Production build | Passed, including the five main routes, redirect and welcome. |
+| Playwright | 22/22 passed across Chromium and WebKit. Covered all five routes at 320, 375, 390, 430, 768 and 1440 CSS px, plus 200% root type, landscape navigation, reduced motion, modal focus, keyboard tabs and temporary tasks. |
+
+An existing Next dev server on port 3000 blocked a second dev instance. It was left running. The production test option starts the built app on loopback port 3173. The initial browser run exposed a focus restoration issue in both engines. Fixed cleanup timing and pointer focus before opening dialogs. A targeted grep retry hit Windows shell quoting, then the full suite passed. Terminal color warnings did not affect results.
+
+### Visual review
+
+Captured 30 Chromium viewport screenshots under ignored `out/phase02` (five routes × six widths). Reviewed Home on phone, tablet and desktop, plus representative Calendar, Tasks, Focus and Garden images. Adjusted the cloud and decorative accents behind the tagline on small screens and checked the revised phone captures. No page-level horizontal overflow was detected in the tested views. Short screens scroll to reveal content below the dock.
+
+The browser runs do not verify physical iPhone insets, iOS keyboard behavior, VoiceOver or standalone mode. No production account checks were run. No credentials are needed to preview locally. [GitHub Actions](https://github.com/abet1/trixiey-app/actions/workflows/checks.yml) records hosted checks separately for each push.
+
+**Stopped after Phase 02.**
