@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "../fixtures/planner";
 
 test.use({viewport:{width:390,height:844}});
 test.setTimeout(90000);
@@ -7,7 +8,7 @@ const go = (p:Page,name:string) => p.getByRole("navigation").getByRole("link",{n
 
 test("tasks update Home, filters, calendar and the reminder list",async({page})=>{
   await page.goto("/");
-  await expect(page.getByText("Fictional data")).toBeVisible();
+  await expect(page.getByText("Fictional data")).toHaveCount(0);
   await button(page,"Edit Review working memory").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Task name").fill("Practice recall");
@@ -20,7 +21,8 @@ test("tasks update Home, filters, calendar and the reminder list",async({page})=
   await page.getByLabel("Sort by").selectOption("Priority");
   await expect(page.getByRole("checkbox")).toHaveCount(1);
   await expect(button(page,"Edit Practice recall")).toContainText("1/3 steps");
-  await page.getByRole("checkbox",{name:"Practice recall"}).check();
+  await page.getByRole("checkbox",{name:"Practice recall"}).click();
+  await expect(page.getByRole("checkbox",{name:"Practice recall"})).toBeChecked();
   await go(page,"Calendar");
   await expect(page.getByRole("checkbox",{name:"Practice recall"})).toBeChecked();
   await go(page,"Home");
@@ -30,7 +32,7 @@ test("tasks update Home, filters, calendar and the reminder list",async({page})=
   await expect(dialog).not.toContainText("Practice recall");
   await button(page,"Close").click();
   await page.reload();
-  await expect(button(page,"Edit Review working memory")).toBeVisible();
+  await expect(button(page,"Edit Practice recall")).toBeVisible();
 });
 
 test("create, rename and delete an exam across views",async({page})=>{

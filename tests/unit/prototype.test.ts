@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { fictionalWorkspace } from "@/client/prototype";
+import { fictionalWorkspace } from "../fixtures/prototype";
 import { activity, dayPlan, isLate } from "@/domain/planner";
 import { civilDay, offset } from "@/domain/days";
 

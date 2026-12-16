@@ -1,6 +1,14 @@
 # HTTP contract v1
 
-Planned same-origin JSON endpoints under `/api/v1`. All require a verified, currently allowed session except explicitly machine-authenticated dispatch. Auth.js owns `/api/auth/*` including Google callback, session, sign-in and sign-out with its own CSRF protocol. Public sign-in and neutral offline assets receive no private records.
+Planned same-origin JSON endpoints under `/api/v1`. All require a verified, currently allowed session except explicitly machine-authenticated dispatch. The public invitation screen receives no private records. POST /api/auth/session requires an exact Origin and a valid X-Bloom-Invite header. Successful consumption returns 204 and an HttpOnly device cookie. GET returns expiry only for an authorized browser. Same-origin DELETE clears the browser cookie.
+
+## Implemented in Phase 04
+
+The current client uses a single aggregate endpoint. The individual routes under Resources below are planned. No generic worksheet or query interface is exposed.
+
+- GET `/api/v1/workspace` returns 200 with `{data: Snapshot, zone, csrf}`. Keep the CSRF token in memory. It is bound to the authenticated session.
+- POST the same path with the exact configured Origin, application/json, X-Bloom-CSRF, Idempotency-Key and one revision condition. Send `If-None-Match: *` on creation or `If-Match: "1"` for an existing revision of 1. Send `{key,id,fields}` with full writable fields or `{key,id,archive:true}`. Success returns the updated aggregate with status 200. Reuse both UUIDs and the identical body after transport failure.
+- Keys are tasks (including subtasks), events, subjects, schedules, semesters, settings (including nickname) and sessions (create only). Messages are read-only. See src/server/repositories/mutations.ts for strict payloads. Client timestamps for audit and task completion are rejected. Missing or invalid sessions receive 401 before any read, and invalid origin or CSRF receives 403. The error contract below applies.
 
 ## Conventions
 

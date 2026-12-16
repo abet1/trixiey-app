@@ -6,6 +6,8 @@
     "node": "24.x"
   },
   "scripts": {
+    "db:init": "node --conditions=react-server --env-file=.env.local scripts/init-db.mts",
+    "invite": "node --conditions=react-server --env-file=.env.local scripts/invite.mts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -15,16 +17,18 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "5",
+    "@fontsource-variable/playfair-display": "5",
+    "google-auth-library": "11.4.0",
+    "lucide-react": "1.91.0",
     "next": "16",
     "react": "19",
     "react-dom": "19",
-    "@fontsource-variable/nunito": "5",
-    "@fontsource-variable/playfair-display": "5",
-    "lucide-react": "1.91.0",
     "server-only": "0.0.1",
     "zod": "4"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "16",
     "@playwright/test": "1",
     "@tailwindcss/postcss": "4",
     "@types/node": "24",
@@ -34,8 +38,7 @@
     "postcss": "8",
     "tailwindcss": "4",
     "typescript": "5.9",
-    "vitest": "4",
-    "@next/eslint-plugin-next": "16",
-    "typescript-eslint": "8"
+    "typescript-eslint": "8",
+    "vitest": "4"
   }
 }

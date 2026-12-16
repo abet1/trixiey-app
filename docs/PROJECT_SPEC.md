@@ -4,10 +4,10 @@ One authorized student, one private workspace. English interface, Manila dates a
 
 ## Getting in and moving around
 
-1. On first visit show the wordmark, tagline, sign-in action and a short privacy explanation. A failed sign-in gives a generic retry or switch-account action without revealing the expected account.
+1. Show the wordmark and tagline. Open the private invitation once to remember a trusted browser. Give generic recovery instructions on failure.
 2. After verified access, confirm display name, nickname and timezone. Offer semester setup or skip to an empty Home. Returning users go directly Home. No notification prompt on entry.
 3. Keep Home, Calendar, Tasks, Focus and Garden in the bottom bar. The profile menu links to Settings, Subjects, Class Schedule, Semester Management, Letters, Notifications and About Bloom. About links to permanent Made for You. Support direct links after authorization and preserve list position on Back.
-4. Every screen distinguishes loading, empty, unavailable and saved states. Keep unsaved edits in memory on failure, offer retry with the same operation ID and confirm discard. On conflict offer reload and review. On session loss hide private data and require sign-in again.
+4. Every screen distinguishes loading, empty, unavailable and saved states. Keep unsaved edits in memory on failure, offer retry with the same operation ID and confirm discard. On conflict offer reload and review. On session loss hide private data and require a fresh invitation.
 
 ## Home
 

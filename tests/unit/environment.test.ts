@@ -11,7 +11,7 @@ it("accepts an explicit local origin", () => {
 });
 
 it("does not substitute fictional records for a requested live repository", () => {
-  expect(() => parseEnvironment({ BLOOM_DATA_MODE: "live" })).toThrow("BLOOM_DATA_MODE");
+  expect(() => parseEnvironment({ BLOOM_DATA_MODE: "prototype" })).toThrow("BLOOM_DATA_MODE");
 });
 
 it.each(["invalid", "ftp://example.org", "https://example.org/private", "https://user:pass@example.org"])(

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, CalendarDays, CircleCheckBig, Flower2, House, Settings, Timer } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { fictionalWorkspace, type PrototypeRepository } from "@/client/prototype";
+import { RemoteRepository } from "@/client/repository";
 import { WorkspaceProvider } from "@/client/workspace";
-import { SettingsBody, NotificationsBody } from "./preferences";
+import { SettingsBody, NotificationsBody, SignOutButton } from "./preferences";
 import { BottomSheet, ErrorState, IconButton, Skeleton, Toast } from "./ui";
 
 const links = [
@@ -14,12 +14,12 @@ const links = [
   ["/focus", "Focus", Timer], ["/garden", "Garden", Flower2],
 ] as const;
 
-export function Shell({ name, nickname, zone, children }: {
-  name: string; nickname: string; zone: string; children: ReactNode;
+export function Shell({ name, zone, children }: {
+  name: string; zone: string; children: ReactNode;
 }) {
   const path = usePathname();
   const [panel, setPanel] = useState<"Settings" | "Notifications" | null>(null);
-  const [repo,setRepo] = useState<PrototypeRepository>();
+  const [repo,setRepo] = useState<RemoteRepository>();
   const [failed,setFailed] = useState(false);
   const [attempt,retry] = useState(0);
   const [message, notify] = useState("");
@@ -27,11 +27,34 @@ export function Shell({ name, nickname, zone, children }: {
 
   useEffect(() => {
     let alive = true;
-    fictionalWorkspace(new Date(),zone,nickname).then(value => {
+    RemoteRepository.open().then(value => {
       if (alive) setRepo(value);
     }).catch(() => {if (alive) setFailed(true);});
     return () => {alive = false;};
-  }, [zone,nickname,attempt]);
+  }, [attempt]);
+
+  useEffect(()=>{
+    const refresh = async () => {
+      if (document.hidden) return;
+      try {
+        const res=await fetch("/api/auth/session",{cache:"no-store"});
+        const session=await res.json();
+        if (!res.ok || !(Date.parse(session.expires)>Date.now())) window.location.replace("/login");
+      } catch { window.location.replace("/login"); }
+    };
+    const id=setInterval(refresh,60000);
+    const restored=(event:PageTransitionEvent)=>{if(event.persisted) void refresh();};
+    const signedOut=(event:StorageEvent)=>{if(event.key==="bloom-signout") window.location.replace("/login");};
+    window.addEventListener("storage",signedOut);
+    window.addEventListener("pageshow",restored);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{
+      clearInterval(id);
+      window.removeEventListener("storage",signedOut);
+      window.removeEventListener("pageshow",restored);
+      document.removeEventListener("visibilitychange",refresh);
+    };
+  },[]);
 
   return <div className="shell" onClickCapture={event => {
     // WebKit may leave focus on the previous control after a pointer click.
@@ -51,19 +74,21 @@ export function Shell({ name, nickname, zone, children }: {
         </svg>
         {name}
       </Link>
-      <span className="preview-label">Fictional data</span>
       <div className="ml-auto flex gap-1">
         <IconButton label="Notifications" disabled={!repo} aria-haspopup="dialog" onClick={() => setPanel("Notifications")}><Bell/></IconButton>
         <IconButton label="Settings" disabled={!repo} aria-haspopup="dialog" onClick={() => setPanel("Settings")}><Settings/></IconButton>
       </div>
     </header>
-    {repo ? <WorkspaceProvider repo={repo} zone={zone} notify={notify}>
+    {repo ? <WorkspaceProvider repo={repo} zone={repo.zone || zone} notify={notify}>
       <main id="content" tabIndex={-1}>{children}</main>
       {panel && <BottomSheet title={panel} onClose={() => setPanel(null)}>
         {panel === "Settings" ? <SettingsBody close={() => setPanel(null)}/> : <NotificationsBody/>}
       </BottomSheet>}
     </WorkspaceProvider> : failed ?
-      <ErrorState message="Couldn’t load fictional records." retry={() => {setFailed(false);retry(v=>v+1);}}/> : <Skeleton/>}
+      <main id="content" tabIndex={-1}>
+        <ErrorState message="Couldn’t load your planner. Check the connection and database setup." retry={() => {setFailed(false);retry(v=>v+1);}}/>
+        <SignOutButton/>
+      </main> : <Skeleton/>}
     <nav aria-label="Main" className="dock">
       {links.map(([href, label, Icon]) =>
         <Link href={href} key={href} aria-current={path === href ? "page" : undefined}>

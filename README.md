@@ -4,7 +4,7 @@
 
 A private, iPhone-first academic planner for Trixiey (Gom), a BS Psychology student. Bloom will bring her timetable, assignments, focus sessions and a little garden together in a Safari-installable web app.
 
-**Phase 03 · Interactive prototype.** Open Home at `/` or the original welcome at `/welcome`. Explore Calendar, Tasks, Focus and Garden via the bottom bar. The gear opens academic setup, Letters, Notifications, Settings and About Bloom. All example subjects, classes, messages and activity are fictional. This build has no authentication or backend. Use synthetic entries only. Changes and the timer survive navigation within the shell and reset on reload.
+**Phase 04 - Private invitations and Sheets.** Open a one-time link on your own device and choose Open Bloom. The browser remembers access for 90 days. All private pages and the workspace API verify the device cookie. Sample data is confined to tests.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ npx playwright install chromium webkit
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C. No credentials or environment files are required. Optionally copy `.env.example` to `.env.local` to specify APP_ORIGIN, an HTTP(S) origin without a path. This prototype accepts only `prototype` if BLOOM_DATA_MODE is supplied. The Next config validates settings with Zod and reports only invalid field names.
+Follow [private setup](docs/GOOGLE_SETUP.md) for the development workbook, service account and device secret. Run npm run db:init -- development and npm run invite. Open the link from the new ignored .private/invite-*.txt file while the local server is running. Keep the link private. Stop the server with Ctrl+C.
 
 Edit `config/personalization.ts` for the server-only defaults. The shell uses the app name, tagline, nickname and timezone. The GitHub repository is public by owner choice, so the supplied recipient details are visible in source. Never add secrets, letters, schedules or account information. Imports use `@/*` for src and `@config/*` for config.
 
@@ -33,7 +33,7 @@ npm run start
 
 Playwright launches its own dev server on 127.0.0.1:3173. Leave that port free and stop other Next dev processes in this checkout first. On Linux use `npx playwright install --with-deps chromium webkit` if browser system libraries are missing. The last command serves the production build on port 3000. GitHub Actions runs the checks without app credentials.
 
-**Local verification on Windows, 2026-12-15.** Clean install, lint, typecheck, six unit tests, four browser tests and production build passed. Chromium and WebKit covered 320 and 430 px. Physical iPhone behavior and hosted deployment remain unverified. See [Progress](PROGRESS.md) for the npm workaround and local networking requirements.
+For production browser tests, build first and run `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` in PowerShell. This environment flag only selects the Playwright server command. See [Progress](PROGRESS.md) for local results and remaining integration checks. No live Google credentials are required for automated checks.
 
 ## Foundation versions
 
@@ -42,6 +42,7 @@ Node 24.14.0, npm 11.1.0 for local scripts and npm 11.21.3 for lockfile resoluti
 | Area | Selected packages |
 | --- | --- |
 | Runtime | Next.js 16.5.1, React and React DOM 19.3.1, server-only 0.0.1, Zod 4.6.7 |
+| Sheets access | google-auth-library 11.4.0 |
 | Styling | Tailwind CSS and its PostCSS plugin 4.3.5, PostCSS 8.5.35, lucide-react 1.91.0, Fontsource Variable Nunito and Playfair Display 5.3.1 |
 | Static checks | TypeScript 5.9.3, ESLint 10.17.0, @next/eslint-plugin-next 16.5.1, typescript-eslint 8.75.0 |
 | Type packages | @types/node 24.19.5, @types/react 19.3.3, @types/react-dom 19.3.0 |
@@ -63,4 +64,4 @@ Node 24.14.0, npm 11.1.0 for local scripts and npm 11.21.3 for lockfile resoluti
 | Who can access data? | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) |
 | How will setup and handover work? | [Deployment guide](docs/DEPLOYMENT_GUIDE.md) |
 
-Future phases plan Google Sign-In and a private Google spreadsheet on Vercel Hobby. The cost goal is zero recurring spend within free quotas. Await a separate request before starting another phase.
+Deployment and live Google verification are pending. Await a separate request before starting another phase.

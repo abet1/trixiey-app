@@ -14,13 +14,13 @@ From Phase 01 define and run these scripts each phase, recording exact command, 
 | npm run test:e2e | Playwright Chromium and WebKit journeys, failures investigated. Explicitly record any credential-dependent exclusions. |
 | npm run build | Production Next.js build completes without private static output, exposed secrets or prerendered records. |
 
-Use deterministic clocks, synthetic UUIDs and fictional data. Stub providers only in test processes. Exercise real authorization and RAW writes separately with owner-approved development resources. Keep OAuth state files outside Git and disable traces on private flows. Never use production as a test fixture.
+Use deterministic clocks, synthetic UUIDs and fictional data. Stub providers only in test processes. Exercise real authorization and RAW writes separately with owner-approved development resources. Keep private links outside Git and disable traces on private flows. Never use production as a test fixture.
 
 ## Risk-based cases
 
 | Area | Scenario and expected result |
 | --- | --- |
-| Identity | Test absent email or sub config, false or absent verification, wrong email, wrong sub, expired session, invalid origin, direct nested URL and direct API. Deny each before storage. Verify allowlisted success and sign-out Back navigation. |
+| Identity | Deny absent secret, malformed, expired or wrong-stage cookies, reused invitations, wrong origins and unauthorized API and page requests. Check successful enrollment and browser removal. |
 | Storage | Verify all 14 headers, malformed rows, trailing blanks, literal =1+1 and leading zeros, invalid FK and stale revision. Simulate 429, timeout after commit and racing duplicate writes. No silent overwrite claim. Matching retries produce one logical item, divergence surfaces conflict. |
 | Recurrence | Four matching weekdays, cancel one and move another outside window. Expect two inside, one in destination, no original duplicate. Restore both to recover four. Test inclusive first/last dates, cross-month and leap day. |
 | Tasks and Home | Check two of three due today → 2/3. Reopen → 1/3. Verify subtasks independent, undated last, case-insensitive search, archived exclusions, date-only overdue at midnight and timed due at exact instant. |

@@ -1,22 +1,22 @@
 # Architecture
 
-## Phase 03 prototype boundary
+## Phase 04 application boundary
 
-The runnable UI is a self-contained fictional prototype. `src/domain/repository.ts` defines the async AcademicRepository contract shared with the future server implementation. It supports typed list, get, save and archive operations. New aggregates receive IDs and timestamps. Updates and archives check the prior ID and revision. The future Sheets adapter will join task and subtask rows, map settings and profile fields, and project session summaries from validated intervals. Transport credentials and delivery records stay outside this contract.
+Every planner page and its layout check the signed browser session on the server. The browser uses RemoteRepository through the existing AcademicRepository contract in src/domain/repository.ts. The workspace route authenticates independently, validates each command and builds a fresh snapshot from server-only repositories. The browser keeps the active snapshot in memory. Reloading fetches the current workbook.
 
-`src/client/prototype.ts` implements this contract with one in-memory instance per mounted shell. Its local snapshot and subscription helpers feed React through `src/client/workspace.tsx`. Day plans and activity are projections of those records. Archive removes a record from the preview. Reload discards all edits. There is no durable archive, network I/O, credential-dependent branch or fallback on backend failure.
+The service account is independent from device access. The server checks the workbook title and loads planner sheets in one values.batchGet. It joins tasks with subtasks, combines Profile and Settings preferences and projects completed session summaries. Delivery logs and subscription data stay outside the snapshot. A write stages validated changes, appends new records by tab, batches cell edits and reads back affected sheets. See [recovery limits](DATABASE_SCHEMA.md).
 
-The shell explicitly instantiates the fictional adapter. The build rejects any specified BLOOM_DATA_MODE other than prototype. A future live build must replace this composition root with authorized server services, keep the Sheets adapter server-only and exclude the fixtures from the client bundle. The remaining sections describe that future target.
+Only automated tests import the fictional repository in tests/fixtures. Playwright intercepts requests for UI workflows and runs separate access tests against the actual server. There is no mock data mode or fallback. The following sections describe the longer-term plan.
 
 ## Proposed tree from Phase 01 onward
 
     docs/                           planning and living contracts
     src/app/
-      (public)/                     sign-in, denied, neutral offline fallback
+      (public)/                     invitation, denied, neutral offline fallback
       (private)/                    home, calendar, tasks, focus, garden
                                     settings, subjects, schedule, semesters
                                     letters, notifications, about, made-for-you
-      api/auth/[...nextauth]/       Auth.js endpoints
+      api/auth/session/             browser invitation and cookie
       api/v1/                       resource and scheduler route handlers
       manifest.ts                   standalone metadata
     src/components/                 primitives, navigation, illustrations
@@ -41,7 +41,7 @@ Paths are proposals. Route groups do not change URLs. Keep dependencies inward t
 
 Next.js App Router with strict TypeScript and React Server Components for initial private reads. Use client components for forms, views and timers. Tailwind CSS handles tokens and layout, Lucide React provides icons. Each page independently invokes an authorization guard. Each handler authenticates, checks origin for writes, parses Zod input and invokes a service with the authorized principal. Server Components call those same services directly. Only minimal view models cross the boundary. Disable static rendering and shared caching for private content.
 
-Use Node runtime for Auth.js Google, Google Sheets API and VAPID signing. Repositories batch by worksheet and range, decode typed records and validate headers. Share reads only within one request. After a confirmed mutation refresh affected views. A failed Sheets read is an unavailable view, never an empty success. See [schema](DATABASE_SCHEMA.md) and [contracts](API_CONTRACT.md).
+Use Node runtime for device authorization, Google Sheets API and VAPID signing. Repositories batch by worksheet and range, decode typed records and validate headers. Share reads only within one request. After a confirmed mutation refresh affected views. A failed Sheets read is an unavailable view, never an empty success. See [schema](DATABASE_SCHEMA.md) and [contracts](API_CONTRACT.md).
 
 ## Time and projections
 

@@ -3,9 +3,9 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { civilDay } from "@/domain/days";
 import type { AcademicRepository, Mode, Preferences, Snapshot } from "@/domain/repository";
-import type { PrototypeRepository } from "./prototype";
+import type { RemoteRepository } from "./repository";
 
-type Timer = {mode: Mode; subjectId: string | null; end: number | null; left: number; total: number};
+type Timer = {mode: Mode; subjectId: string | null; end: number | null; left: number; total: number; segments:[string,string][]};
 type Workspace = {
   data: Snapshot; repo: AcademicRepository; settings: Snapshot["settings"][number];
   preferences: (changes: Partial<Preferences>) => void;
@@ -16,17 +16,17 @@ type Workspace = {
 const Context = createContext<Workspace | null>(null);
 export function useWorkspace() {
   const value = useContext(Context);
-  if (!value) throw new Error("Missing prototype workspace");
+  if (!value) throw new Error("Missing workspace");
   return value;
 }
 
 export function freshTimer(settings: Preferences, mode: Mode, subjectId: string | null): Timer {
   const total = settings[mode]*60000;
-  return {mode,subjectId,total,left:total,end:null};
+  return {mode,subjectId,total,left:total,end:null,segments:[]};
 }
 
 export function WorkspaceProvider({repo, zone, notify, children}: {
-  repo: PrototypeRepository; zone: string; notify: Workspace["notify"]; children: ReactNode;
+  repo: RemoteRepository; zone: string; notify: Workspace["notify"]; children: ReactNode;
 }) {
   const data = useSyncExternalStore(repo.subscribe,repo.snapshot,repo.snapshot);
   const settings = data.settings[0];
@@ -36,10 +36,10 @@ export function WorkspaceProvider({repo, zone, notify, children}: {
   const today = civilDay(now,zone);
   const clock = new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit"}).format(now);
   function commit(action: Promise<unknown>, message?: string) {
-    action.then(() => {if (message) notify(message);}).catch(() => notify("Couldn’t save. Reopen the item and try again."));
+    action.then(() => {if (message) notify(message);}).catch(() => notify("Save unconfirmed. Refresh and check the item before trying again."));
   }
   function preferences(changes: Partial<Preferences>) {
-    commit(repo.save("settings",{...settings,...changes},settings));
+    commit(repo.save("settings",{...settings,...changes},settings),changes.nickname ? "Nickname updated" : undefined);
   }
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -57,7 +57,9 @@ export function WorkspaceProvider({repo, zone, notify, children}: {
       const count = repo.snapshot().sessions.filter(s => s.phase === "focus").length + 1;
       const next = timer.mode !== "focus" ? "focus" : count % settings.cycleLength ? "short" : "long";
       setTimer(freshTimer(settings,next,timer.subjectId));
-      void repo.save("sessions",{phase:timer.mode, subjectId:timer.subjectId,endedAt:new Date(end).toISOString(),activeMs:timer.total})
+      const endedAt=new Date(end).toISOString();
+      void repo.save("sessions",{phase:timer.mode, subjectId:timer.subjectId,endedAt,activeMs:timer.total,
+        segments:[...timer.segments,[new Date(end-timer.left).toISOString(),endedAt]]})
         .then(() => notify(timer.mode === "focus" ? "A new flower bloomed!" : "Break complete"))
         .catch(() => notify("Couldn’t record this session."));
     };

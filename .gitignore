@@ -15,6 +15,10 @@ next-env.d.ts
 *.pfx
 *credentials*.json
 *service-account*.json
+*service_account*.json
+# Google Cloud downloaded service account keys
+/bloom-*.json
+.private/
 secrets/
 private/
 personal/

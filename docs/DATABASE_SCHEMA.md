@@ -1,4 +1,4 @@
-# Bloom_Database · schema v1 proposal
+# Bloom_Database · schema v1
 
 One private spreadsheet per environment. Production title **Bloom_Database**. Address by configured ID. Each worksheet has one fixed header row, one entity per subsequent row and no formulas. The order is common columns followed by listed fields in order. Row positions never identify entities.
 
@@ -14,7 +14,7 @@ Common columns on all 14 tabs (including SchemaMeta) are `id:uuid, createdAt:ins
 
 | Worksheet | Columns | Rules and links |
 | --- | --- | --- |
-| Profile | `displayName:str, nickname:str, program:str?, timezone:zone` | Singleton, default Asia/Manila. Identity allowlist lives outside Sheets. |
+| Profile | `displayName:str, nickname:str, program:str?, timezone:zone` | Singleton, default Asia/Manila. Device signing material lives outside Sheets. |
 | Semesters | `name:str, startDate:date, endDate:date, archivedAt:instant?` | Start ≤ end. |
 | Subjects | `semesterId:uuid, name:str, code:str?, professor:str?, room:str?, color:str, archivedAt:instant?` | Semesters parent. Color is a design token. |
 | Schedules | `subjectId:uuid, weekday:int, startTime:time, endTime:time, room:str?, validFrom:date?, validTo:date?, archivedAt:instant?` | Subjects parent. ISO weekday 1–7. Bounds inherit term, start before end. |
@@ -24,12 +24,18 @@ Common columns on all 14 tabs (including SchemaMeta) are `id:uuid, createdAt:ins
 | Subtasks | `taskId:uuid, title:str, position:int, completedAt:instant?, archivedAt:instant?` | Tasks parent. Nonnegative order then ID. |
 | FocusSessions | `subjectId:uuid?, phase:enum(focus,short,long), cycleIndex:int, plannedSeconds:int, startedAt:instant, endedAt:instant, segments:intervals, activeMs:int, outcome:enum(completed,abandoned)` | Optional Subjects link. Immutable terminal record. ID from local timer. Validate intervals within bounds, sum milliseconds server-side. Completed iff sum equals plan × 1000. |
 | Messages | `kind:enum(daily,dated,letter,dedication), title:str?, body:str, showOn:date?, enabled:bool, archivedAt:instant?` | Only dated and letter require dates. One enabled dedication and one active dated greeting per date. Rotate daily by local day ordinal over ID-sorted enabled pool. |
-| Settings | `activeSemesterId:uuid?, focusMin:int, shortMin:int, longMin:int, cycleLength:int, pushEnabled:bool, dailyEnabled:bool, deadlineEnabled:bool, quietStart:time?, quietEnd:time?` | Singleton. Optional Semesters link. Defaults 25/5/15/4, switches false. Quiet pair both present or absent, unequal. |
+| Settings | `activeSemesterId:uuid?, focusMin:int, shortMin:int, longMin:int, cycleLength:int, pushEnabled:bool, dailyEnabled:bool, deadlineEnabled:bool, quietStart:time?, quietEnd:time?, sunday:bool` | Singleton. Optional Semesters link. Defaults 25/5/15/4, switches false. Quiet pair both present or absent, unequal. Sunday start defaults to false. |
 | PushSubscriptions | `endpoint:str, p256dh:str, auth:str, expiresAt:instant?, disabledAt:instant?` | Sensitive delivery material. One per endpoint. Clear retired secrets on purge. |
 | NotificationLog | `subscriptionId:uuid, kind:enum(digest,test,deadline), windowKey:str, status:enum(pending,accepted,failed,skipped), attempts:int, attemptedAt:instant?, errorCode:str?` | PushSubscriptions parent. No message body. Accepted means push service accepted. |
 | SchemaMeta | `version:int, migrationKey:str, appliedAt:instant, headerDigest:str` | Append one row per verified migration. Unique migration key, SHA-256 of canonical headers. |
 
 ## Persistence and recovery
+
+A redeemed invitation creates one unique BloomInvite_ named range on SchemaMeta!A1. This is spreadsheet metadata only. Preserve these markers during migration and rotate the device secret after restoring a backup.
+
+Phase 04 adds the existing week-start preference as the final Settings column. An older header requires an explicit migration. See [setup](GOOGLE_SETUP.md). The header digest is SHA-256 of JSON-encoded ordered pairs of tab names and header arrays. UUIDv5 uses the URL namespace with a JSON tuple containing bloom-v1, workbook ID, tab and natural key parts. Copying an initialized workbook to a different ID requires a reviewed ID and reference migration.
+
+The initializer preflights all existing tabs before changes. Runtime reads check the schema marker and each requested header. Single-user writes use lastMutationId and record UUID, with no blind append retries. Separate append requests and updates are not atomic. An interrupted task save may leave a parent or some steps saved. Refresh and compare before resubmitting. Stop concurrent writers and use a private backup for repairs. Keep each underlying sheet contiguous and do not manually reorder or delete rows during use.
 
 - Use deterministic IDs for singletons by tab, exception by schedule and original date, subscription by hashed endpoint, schema record by migration key and notification by subscription, kind and window key (local date for digest, task ID and deadline for optional single reminders, request UUID for tests). Other creates keep their initial UUID across retries. A focus UUID also identifies its one potential flower.
 - Validate schema version and exact headers before use. Never auto-create missing production sheets on request. Read unformatted values. Use Sheets values append/update/batchUpdate with **RAW**. Validate target ID and expected revision immediately before edits. Never sort underlying tabs during service. Batch related changes where possible and verify by rereading.

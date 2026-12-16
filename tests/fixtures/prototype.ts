@@ -2,7 +2,7 @@ import type { AcademicRepository, Collection, Collections, Entity, RecordBase, S
 import { civilDay, offset } from "@/domain/days";
 import { colors, iso } from "@/domain/planner";
 
-// Created only by the prototype layout. No API errors or credential checks select this adapter.
+// Synthetic test fixture only. Never imported by the application.
 export class PrototypeRepository implements AcademicRepository {
   private data: Snapshot = {
     tasks: [], events: [], subjects: [], schedules: [], semesters: [], sessions: [], messages: [], settings: [],
@@ -17,12 +17,12 @@ export class PrototypeRepository implements AcademicRepository {
   async list<K extends Collection>(key: K) { return this.data[key] as readonly Entity<K>[]; }
   async get<K extends Collection>(key: K, id: string) { return (await this.list(key)).find(row => row.id === id); }
 
-  private replace<K extends Collection>(key: K, previous: RecordBase | undefined, fields?: Collections[K]) {
+  private replace<K extends Collection>(key: K, previous: RecordBase | undefined, fields?: Collections[K], id?: string) {
     const rows = this.data[key] as readonly Entity<K>[];
     if (previous && !rows.some(r => r.id === previous.id && r.revision === previous.revision))
       throw new Error("Outdated record");
     const now = new Date().toISOString();
-    const record = fields && { ...fields, id: previous?.id ?? crypto.randomUUID(),
+    const record = fields && { ...fields, id: previous?.id ?? id ?? crypto.randomUUID(),
       createdAt: previous?.createdAt ?? now, updatedAt: now, revision: (previous?.revision ?? 0) + 1 };
     const rest = rows.filter(r => r.id !== previous?.id);
     this.data = {...this.data, [key]: record ? [...rest,record] : rest};
@@ -30,9 +30,9 @@ export class PrototypeRepository implements AcademicRepository {
     return record;
   }
 
-  async save<K extends Collection>(key: K, fields: Collections[K], previous?: RecordBase) {
+  async save<K extends Collection>(key: K, fields: Collections[K], previous?: RecordBase, id?: string) {
     if (previous && key === "sessions") throw new Error("Sessions are immutable");
-    return this.replace(key, previous, fields)!;
+    return this.replace(key, previous, fields, id)!;
   }
 
   async archive<K extends Collection>(key: K, previous: RecordBase) {

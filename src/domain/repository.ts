@@ -22,7 +22,7 @@ export type Collections = {
   subjects: {name: string; semesterId: string; code: string; professor: string; room: string; color: string};
   schedules: {subjectId: string; weekday: number; startTime: string; endTime: string; room: string};
   semesters: {name: string; startDate: string; endDate: string};
-  sessions: {phase: Mode; subjectId: string | null; endedAt: string; activeMs: number};
+  sessions: {phase: Mode; subjectId: string | null; endedAt: string; activeMs: number; segments?: [string,string][]};
   messages: {kind: "daily" | "letter" | "dedication"; title: string; body: string; showOn: string | null};
   settings: Preferences;
 };

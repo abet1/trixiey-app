@@ -140,3 +140,54 @@ Captured 37 Chromium screenshots in ignored `out/phase03/`. Primary names use `<
 No authentication, Sheets, device notifications, offline persistence, real letters or background alarm guarantee. Use localhost or HTTPS for browser UUID support. Each instance is temporary. Weekly edits apply to the full series. The prototype credits completed sessions to their finish date and displays the ten most recent blooms while retaining the full count. Physical iPhone, VoiceOver and deployment remain untested. [GitHub Actions](https://github.com/abet1/trixiey-app/actions/workflows/checks.yml) reports hosted checks for each push. The loading skeleton and retry state handle initialization. The live data path and account controls remain deferred.
 
 **Stopped after Phase 03.**
+
+## Phase 04 · 2026-12-15 · Google authentication and Sheets persistence
+
+The owner requested authentication and persistence for this phase. The original roadmap's remaining academic exception and restore work is deferred. No later phase, deployment, commit or push was started.
+
+### Delivered
+
+- Pinned next-auth 4.24.15 and google-auth-library 11.4.0 in the npm lockfile. Auth.js uses Google identity scopes, PKCE, state and nonce. Server checks require verified email, an exact allowlist and a Google subject pinned in production. The login is neutral. Every planner page, the layout and the workspace API independently require a valid session. Sign-out remains available when storage fails.
+- Replaced the shell's in-memory repository with a protected aggregate [workspace API](docs/API_CONTRACT.md). Only tests import fictional records. A missing credential, malformed workbook or upstream outage cannot switch the app to sample data.
+- Added a server-only service account client, typed row repositories, strict field mappings and Zod validation for [all 14 worksheets](docs/DATABASE_SCHEMA.md). Added Settings.sunday for the existing week-start preference. Initialization stops on incompatible headers or schema markers. It creates missing tabs and headers and seeds only Profile, Settings and SchemaMeta.
+- Implemented batched reads, RAW writes, UTC audit timestamps, civil dates, server revision checks, UUID reconciliation, bounded read retries and quota reporting. Writes are verified by rereading. Stable keys handle replay of the latest confirmed change. A transport retry keeps the original operation and row IDs.
+
+### Local verification
+
+Windows, Node 24, local package.json and matching `npm.cmd prefix` confirmed. Installed with `npm.cmd exec --yes --package=npm@11.21.3 -- npm install --save-exact next-auth@4.24.15 google-auth-library@11.4.0 --no-fund`. npm reported zero vulnerabilities and a transitive node-domexception deprecation warning.
+
+The initial production build revealed cached signed-out redirects. Requiring dynamic page rendering fixed the issue. Browser tests also exposed a synthetic repository replacing caller UUIDs. The fixture now preserves those IDs. A WebKit run exceeded five-second assertions during concurrent checks. The final run sequences the gates and allows 15 seconds for browser assertions.
+
+| Final command in PowerShell | Result |
+| --- | --- |
+| `npm.cmd run lint` | Passed with zero warnings |
+| `npm.cmd run typecheck` | Passed with zero diagnostics |
+| `npm.cmd run test` | 34/34 passed across six files |
+| `npm.cmd run build` | Passed. All planner pages and both API routes are dynamic |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` | 38/38 passed in Chromium and WebKit against the production build on loopback, 320–1440 px |
+
+The build and browser run used local networking permission. Node reported a color-output flag conflict in the browser runner. Git ignore checks covered .env.local, the private enrollment output and screenshots.
+
+Local screenshots of the neutral 320 px login are in ignored `out/phase04/login-chromium.png` and `out/phase04/login-webkit.png`. Chromium review showed the bouquet, tagline, invitation and button fitting the screen without personal content. Browser access tests cover all 13 planner paths, direct GET and POST, invalid claims, expired and malformed cookies, CSRF rejection, authorized sessions, storage failure and sign-out. Workflow tests intercept browser requests with synthetic data. The API integration test uses a real encrypted test cookie with a simulated workbook.
+
+### Manual verification and limits
+
+No private Google credentials were available. `node --conditions=react-server scripts/init-db.mts` without an environment argument and `node scripts/identify.mts` without configuration both safely declined to proceed. Google consent, enrollment, token exchange, spreadsheet sharing, initialization on Google, real persistence after reload, hosted deployment and physical iPhone checks remain unverified.
+
+1. Follow [Google setup](docs/GOOGLE_SETUP.md) privately. Create Bloom_Database_Dev and a dedicated service account. Configure the web client, exact local callback, secret, allowed identity and database settings in an ignored .env.local.
+2. Run `npm.cmd run db:init -- development` twice with writers stopped. Confirm stable counts and headers. Start `npm.cmd run dev`. Test approved and denied accounts, create synthetic records, reload and verify each change, sign out and check direct API denial.
+3. Use separate production resources and an HTTPS origin. Complete the local subject enrollment in the guide before enabling production. Never send credentials in chat or add them to Git.
+
+The current endpoint covers the existing planner workflows. The resource-specific routes remain planned. Messages are read-only, notification delivery is disabled and running timers still reset on reload. Sheets lacks transactional revision checks. Simultaneous writers can lose edits or create conflicting physical rows. Partial multi-tab saves require inspection before resubmission. See the [recovery procedure](docs/DATABASE_SCHEMA.md). Use one writer at a time.
+
+**Stopped after Phase 04.**
+
+### 2026-12-16 · Live development workbook
+
+Verified the service account against the supplied key locally, configured the ignored .env.local and confirmed Git ignores both files. Ran `npm.cmd run db:init -- development` successfully against Google Sheets. All 14 required worksheets validated. A second live initialization with write methods disabled completed without requesting changes. A batched read confirmed one row each for Profile, Settings and SchemaMeta. Node emitted a module-type performance warning. No academic test data was added. Google user sign-in, end-to-end planner saves and production remain unverified. The planner still requires sign-in pending a separate access change.
+
+### 2026-12-16 · Phase 04 access revision
+
+Removed Google Sign-In, the OAuth enrollment utility and next-auth at the owner's request. The service account still connects to Sheets. Use [private invitations](docs/GOOGLE_SETUP.md) with `npm.cmd run invite`. A one-time link expires after 24 hours. The first browser to redeem it gets a signed HttpOnly cookie for 90 days. Settings can forget that browser. Rotate the signing secret to revoke all access. Preserve the random redemption markers in workbook named ranges.
+
+After checking the package root, ran `npm.cmd uninstall next-auth --no-fund --no-audit`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (34 passed), `npm.cmd run build` and `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` (38 passed in Chromium and WebKit). All succeeded. A separate loopback test with the development service account successfully redeemed a fresh invite, denied replay, read the private workspace and cleared the cookie. It added one named range on the schema header and changed no academic records. The Git index was checked for local credentials and workbook identifiers. Deployment, physical phone testing and live academic edits remain unverified.

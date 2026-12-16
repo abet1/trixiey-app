@@ -134,7 +134,7 @@ export function Academics({kind}: {kind:Kind}) {
       This {labels[kind]} is linked to other records or set as the default. Unlink it first. Study history stays intact.
     </BottomSheet> : <ConfirmationDialog title={"Delete "+labels[kind]+"?"} confirmLabel="Delete"
       onClose={()=>remove(undefined)} onConfirm={()=>{commit(repo.archive(kind,deleting),"Removed");remove(undefined);}}>
-      {kind==="schedules"?"Remove this class from every week?":"Remove this record from the prototype?"}
+      {kind==="schedules"?"Remove this class from every week?":"Archive this record?"}
     </ConfirmationDialog>)}
   </>;
 }

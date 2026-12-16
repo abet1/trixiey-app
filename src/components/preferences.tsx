@@ -15,14 +15,25 @@ const pages = [
   ["/notifications","Notifications",Bell],["/settings","Settings",Settings],["/about","About Bloom",Info],
 ] as const;
 
+export function SignOutButton() {
+  const [failed,setFailed]=useState(false);
+  return <><Button variant="quiet" onClick={async()=>{
+      const response=await fetch("/api/auth/session",{method:"DELETE"}).catch(()=>null);
+      if (!response?.ok) return setFailed(true);
+      try {localStorage.setItem("bloom-signout",String(Date.now()));} finally {window.location.replace("/login");}
+    }}>Forget this browser</Button>
+    {failed && <p role="alert">Couldn’t forget this browser. Check your connection.</p>}</>;
+}
+
 export function SettingsBody({close}: {close?: () => void}) {
-  const {settings,zone,preferences,notify} = useWorkspace();
+  const {settings,zone,preferences} = useWorkspace();
   return <div className="grid gap-4">
-    <p className="meta">Fictional data · {zone} · Changes clear on reload.</p>
+    <p className="meta">Private planner · {zone}</p>
+    <SignOutButton/>
     {!close && <form className="stack" onSubmit={e => {
       e.preventDefault();
       const nickname = String(new FormData(e.currentTarget).get("nickname")).trim();
-      if (nickname) { preferences({nickname}); notify("Nickname updated"); }
+      if (nickname) preferences({nickname});
     }}>
       <Input label="Nickname" name="nickname" required pattern=".*[^ ].*" maxLength={24} defaultValue={settings.nickname}/>
       <Button type="submit">Update nickname</Button>

@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "../fixtures/planner";
 
 for (const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],[1440,900]]) {
   test(`shell at ${width}px`, async ({page}, info) => {
@@ -47,7 +48,7 @@ test("settings, calendar, and the in-memory task flow", async ({page}) => {
   await button("Dismiss").click();
   await page.getByRole("link",{name:"Tasks"}).click();
   await page.getByRole("searchbox").fill("Practice quiz");
-  await page.getByRole("checkbox",{name:"Practice quiz"}).check();
+  await page.getByRole("checkbox",{name:"Practice quiz"}).click();
   await expect(page.getByRole("progressbar")).toHaveAttribute("value","1");
   await page.getByRole("tab",{name:"All"}).focus();
   await page.keyboard.press("ArrowLeft");
