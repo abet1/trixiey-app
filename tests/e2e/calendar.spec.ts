@@ -75,7 +75,21 @@ test("a failed task create retains the draft and retry key, then persists across
   await page.getByRole("button",{name:"Edit Finish data table"}).click();
   await expect(dialog.getByLabel("Step 1")).toHaveValue("Label columns");
   await dialog.getByRole("button",{name:"Clear deadline"}).click();
-  await dialog.getByRole("button",{name:"Save changes"}).click();
+  await expect(dialog.getByLabel("Due date")).toHaveValue("");
+  await expect(dialog.getByLabel("Due time")).toHaveValue("");
+  // The save button is below the fold in this 320px sheet. Finish scrolling
+  // before clicking and check the actual update sent by the editor.
+  const update=dialog.getByRole("button",{name:"Save changes"});
+  await update.scrollIntoViewIfNeeded();
+  await expect(update).toBeInViewport({ratio:1});
+  const saved=page.waitForResponse(response=>response.url().endsWith("/api/v1/workspace") &&
+    response.request().method()==="POST" && response.request().postDataJSON().key==="tasks");
+  await update.click();
+  const response=await saved;
+  expect(response.ok()).toBe(true);
+  expect(response.request().postDataJSON().fields).toMatchObject({
+    title:"Finish data table",dueDate:null,dueTime:null,completed:false,
+  });
   await expect(dialog).toHaveCount(0);
   await expect(check).toHaveCount(0);
   await page.getByRole("tab",{name:"All"}).click();

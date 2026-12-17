@@ -83,7 +83,31 @@ test("two tabs share one run, one revision and one synchronized completion",asyn
   context.on("request",r=>{
     if (r.method()==="POST" && r.url().endsWith("/api/v1/workspace")) ids.push(r.postDataJSON().id);
   });
-  await Promise.all([button(page,"Start").click(),button(other,"Start").click()]);
+  // Hold a real read transaction until both tabs have submitted Start at the
+  // same revision. Otherwise a fast broadcast can turn the second click into Pause.
+  await expect(button(page,"Start")).toBeEnabled();
+  await expect(button(other,"Start")).toBeEnabled();
+  const gate=await page.evaluateHandle(async()=>{
+    const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+      const request=indexedDB.open("bloom-focus");
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const tx=db.transaction("workspaces","readonly");
+    const store=tx.objectStore("workspaces");
+    let held=true;
+    function read() {
+      store.count().onsuccess=()=>{if(held) read();};
+    }
+    read();
+    return {release(){held=false;db.close();}};
+  });
+  try {
+    await Promise.all([button(page,"Start").click(),button(other,"Start").click()]);
+  } finally {
+    await gate.evaluate(lock=>lock.release());
+    await gate.dispose();
+  }
   await expect(button(page,"Pause")).toBeVisible();
   await expect(button(other,"Pause")).toBeVisible();
   await page.clock.fastForward(1510000);
