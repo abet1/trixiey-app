@@ -22,6 +22,7 @@ export function TaskEditor({item,close,defaultDate}: {defaultDate?:string;item?:
   const {repo} = useWorkspace();
   const {busy,error,fail:setError,run}=usePlannerWrite();
   const [complete,setComplete]=useState(!!item?.completedAt);
+  const [deadlineReset,resetDeadline]=useState(0);
   const [draftId,renew]=useState(()=>crypto.randomUUID());
   const [subtasks,setSubtasks] = useState(item?.subtasks ?? []);
   const [draft,setDraft] = useState("");
@@ -47,14 +48,14 @@ export function TaskEditor({item,close,defaultDate}: {defaultDate?:string;item?:
     }}>
       <fieldset disabled={busy} className="stack">
       <Input name="title" label="Task name" maxLength={160} defaultValue={item?.title}/>
-      <div className="pair">
-        <Input name="date" type="date" label="Due date (optional)" defaultValue={item ? item.dueDate ?? "" : defaultDate ?? ""}/>
-        <Input name="time" type="time" label="Due time" defaultValue={item?.dueTime ?? ""}/>
+      {/* Reset both native editors together, including any partial date/time segments. */}
+      <div className="pair" key={deadlineReset}>
+        <Input name="date" type="date" label="Due date (optional)"
+          defaultValue={deadlineReset ? undefined : item ? item.dueDate ?? undefined : defaultDate}/>
+        <Input name="time" type="time" label="Due time"
+          defaultValue={deadlineReset ? undefined : item?.dueTime ?? undefined}/>
       </div>
-      <Button data-edits variant="quiet" onClick={e=>{
-        const form=e.currentTarget.form!;
-        for (const name of ["date","time"]) (form.elements.namedItem(name) as HTMLInputElement).value="";
-      }}>Clear deadline</Button>
+      <Button data-edits variant="quiet" onClick={()=>resetDeadline(n=>n+1)}>Clear deadline</Button>
       <Select name="subject" label="Subject" defaultValue={item?.subjectId ?? ""}><SubjectOptions previous={item?.subjectId}/></Select>
       <Select name="priority" label="Priority" defaultValue={item?.priority ?? "normal"}>
         <option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>

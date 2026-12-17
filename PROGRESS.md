@@ -482,3 +482,9 @@ Verified package.json and npm prefix before scripts on Node 24.14.0 and npm 11.1
 ### Required owner follow-up
 
 Follow the deployment guide from a trusted clean checkout. Generate a private export key with `npm.cmd run export:key` and configure only BLOOM_EXPORT_KEY_HASH. Do not share real keys here. Complete an approved isolated live write and restore rehearsal, verify the actual hosted access policy, credential rotation and push delivery, then record real device results and CI for the exact release revision. Production initialization, third-party deployment, live scheduling, ownership transfer and physical iPhone checks remain unexecuted. No production-ready sign-off. Phase 12 ends here.
+
+### GitHub checks after Phase 12
+
+The initial [release branch checks](https://github.com/abet1/trixiey-app/actions/runs/50109230656) failed in WebKit during a deadline edit. A rerun also exposed a two-tab start race. The [next run](https://github.com/abet1/trixiey-app/actions/runs/50164074326) passed the simultaneous-start test but still timed out waiting for a task update. Both tabs now issue Start against the same timer revision. Clearing a deadline recreates both native editors. Browser tests cover keyboard submission, the update payload and a separate pointer save followed by reload.
+
+Local verification passed with `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (101 tests), `npm.cmd run build` and `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- tests/e2e/calendar.spec.ts --workers=2 --reporter=dot` (14 tests). See [Bloom checks](https://github.com/abet1/trixiey-app/actions/workflows/checks.yml) for the full run on each revision. These checks do not deploy or certify live services and physical devices.
