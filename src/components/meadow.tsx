@@ -10,7 +10,7 @@ function Sprig({ x, y, size, tilt, pink = false }: {
   </g>;
 }
 
-export function Meadow() {
+export function Meadow({showMascot=true}:{showMascot?:boolean}) {
   return <div className="meadow" aria-hidden="true">
     <svg viewBox="0 0 520 270" className="absolute inset-0 size-full">
       <g fill="#fffdf2">
@@ -40,7 +40,7 @@ export function Meadow() {
       <Sprig x={419} y={198} size={.48} tilt={5} pink/>
       <Sprig x={501} y={210} size={.46} tilt={24}/>
     </svg>
-    <Mascot className="absolute bottom-[4%] left-[43%] w-[37%]"/>
+    {showMascot && <Mascot className="absolute bottom-[4%] left-[43%] w-[37%]"/>}
   </div>;
 }
 

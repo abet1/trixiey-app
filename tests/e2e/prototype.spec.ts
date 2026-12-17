@@ -65,7 +65,7 @@ test("academic setup flows through to Home",async({page})=>{
   await dialog.getByLabel("Name",{exact:true}).fill("Practice term");
   await dialog.getByLabel("End date").fill("2099-01-01");
   await button(page,"Save semester").click();
-  await page.getByLabel("Default semester").selectOption({label:"Practice term"});
+  await page.getByLabel("Active semester").selectOption({label:"Practice term"});
   await page.getByRole("link",{name:"Subjects"}).click();
   await button(page,"Add subject").click();
   await dialog.getByLabel("Name",{exact:true}).fill("Behavior lab");
@@ -76,8 +76,10 @@ test("academic setup flows through to Home",async({page})=>{
   await dialog.getByLabel("Start time").fill("16:00");
   await dialog.getByLabel("End time").fill("17:00");
   await button(page,"Save class").click();
+  await expect(dialog).toHaveCount(0);
   await go(page,"Home");
-  await expect(page.getByText("Behavior lab")).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Today’s schedule"})).toBeVisible();
+  await expect(page.getByRole("link",{name:/Behavior lab/})).toBeVisible();
 });
 
 test("one completed focus earns one flower and a break earns none",async({page})=>{

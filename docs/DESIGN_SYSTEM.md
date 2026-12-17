@@ -56,8 +56,16 @@ Mount Dialog, BottomSheet or ConfirmationDialog conditionally. Native modal beha
 
 The shared layout keeps one readable column up to 52rem wide. The labeled dock stays at the bottom with safe-area clearance and becomes a narrower floating bar at 40rem. Header buttons open temporary settings and notification sheets. Home combines the greeting, a focus shortcut, a week selector and a task summary. Calendar provides a month grid. The active day is filled, today is marked and task dots include accessible text.
 
-Use `Flower`, `FlowerHead`, `FloralCorner` and `Mascot` from `@/components/flowers`. Home uses a single illustrated scene from `meadow.tsx`. Garden pairs each species with a text label. The empty task list uses a notebook drawing. SVGs are decorative and excluded from the accessibility tree.
+Use `Flower`, `FlowerHead`, `FloralCorner` and `Mascot` from `@/components/flowers`. Home uses a single illustrated scene from `meadow.tsx`. Garden uses an illustrated landscape of up to ten flowers per plot. The journal pairs species with subject and date. Flower motion stops after two gentle passes and respects reduced motion. The seven-day study chart uses selectable labeled buttons, visible minute values and a selected-day summary. Subject bars pair color with text and duration. The empty task list uses a notebook drawing. SVGs are decorative and excluded from the accessibility tree.
 
 ### Visual checks
 
 Playwright captures each primary route in Chromium when `BLOOM_SCREENSHOTS=1` is set. Images stay local under ignored `out/phase02/<width>-<route>.png`. The same width checks run in WebKit. See [Progress](../PROGRESS.md) for the verified build, screenshot review and manual-device limitations.
+
+## Letters and first visit
+
+Letters uses a tulip for today's note, a stitched vanilla panel with a sealed envelope for the permanent dedication, and a compact dated list for special letters. The native dialog keeps keyboard focus inside the reader and returns it to the trigger. Body copy preserves line breaks at a relaxed 1.85 line height. Escape, Close and Back to letters return to the list. Reduced motion and the profile animation switch show the opened envelope immediately. The optional Home tour never blocks planner actions.
+
+## Phase 10 mobile shell
+
+The original sunflower in art/bloom.svg uses a cream tile with opaque edges. The maskable export leaves room for cropping. Keep the five-tab dock clear of home indicators in portrait and landscape. The visual viewport constrains scrollable dialogs and hides the dock while a software keyboard occupies the lower screen. Controls use at least 16px text. The offline fallback uses system fonts, a flower tile, large tabular countdown and one retry action. Check native keyboard behavior, gestures and accessibility on a physical device using the [iPhone checklist](IPHONE.md).

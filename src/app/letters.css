@@ -1,0 +1,50 @@
+@layer components {
+  .daily-paper { @apply flex items-start gap-3 border-y border-line py-4; }
+  .keepsake {
+    @apply relative flex items-center justify-center gap-5 rounded-panel bg-vanilla p-6;
+    scroll-margin-top: 1rem;
+  }
+  .keepsake::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px dashed #d6b377;
+    border-radius: calc(var(--radius-panel) - 6px);
+    pointer-events: none;
+  }
+  .keepsake .envelope { width: min(40%,13rem); flex: none; }
+  .keepsake .button { max-width: 100%; }
+  .mail-row { @apply flex w-full items-center gap-3 border-b border-line py-4 text-left; }
+  .mail-row .envelope { @apply w-14 shrink-0; }
+  .stationery { @apply grid min-w-0 justify-items-center gap-4 border-t border-line pt-4; }
+  .stationery p {
+    width: 100%;
+    white-space: pre-wrap;
+    font: 1.13rem/1.85 Georgia, serif;
+    padding-bottom: 1rem;
+  }
+  .unsealed { width: 6rem; overflow: visible; }
+  .unsealed .flap { transform-origin: 90px 51px; transform: scaleY(-.74); opacity: 0; }
+  @container (max-width: 21rem) {
+    .keepsake { gap: .65rem; padding-inline: 1rem; }
+    .keepsake .button { padding-inline: .75rem; }
+    .daily-paper svg { width: 2rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion="on"] .unsealed .flap { animation: unseal .39s ease-out both; }
+    [data-motion="on"] .unsealed .slip { animation: unfold .45s .19s ease-out both; }
+    [data-motion="on"] .stationery p { animation: unfold .38s .21s ease-out both; }
+  }
+  @keyframes unseal {
+    0% { transform: scaleY(1); opacity: 1; }
+    64% { opacity: 1; }
+  }
+  @keyframes unfold {
+    from { transform: translateY(1.7rem); opacity: 0; }
+  }
+}
+.shell:has([data-motion="off"]) * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

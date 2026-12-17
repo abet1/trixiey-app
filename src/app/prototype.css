@@ -1,4 +1,33 @@
 @layer components {
+  .jump-date {
+    @apply relative flex min-h-touch items-center gap-1 rounded-field px-3 font-bold text-action;
+  }
+  .jump-date input {
+    @apply absolute inset-0 h-full w-full cursor-pointer opacity-0;
+  }
+  .jump-date:focus-within { outline: 3px solid var(--color-focus); }
+  .jump-date input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; }
+  .week-classes { @apply divide-y divide-line border-y border-line; }
+  .weekday {
+    @apply grid items-center gap-2 py-2;
+    grid-template-columns: minmax(3.25rem,20%) minmax(0,1fr);
+  }
+  .weekday > div { @apply grid items-start gap-2; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+  .weekday h3 { @apply py-1 text-center; }
+  .weekday[aria-current=date] h3 { @apply rounded-field bg-butter; }
+  .lesson { @apply flex w-full min-w-0 items-start gap-2 rounded-field bg-[#f8f3e7] p-3 text-left text-meta; }
+  .lesson .dot { @apply mt-1; }
+  .lesson strong { @apply block text-base; }
+  .lesson:hover strong { text-decoration: underline; }
+  .day-list { @apply grid min-w-0 gap-1; }
+  .day-list .lesson { @apply rounded-none border-b border-line bg-transparent px-0; }
+  .day-list[aria-current=date] h3 { @apply text-success; }
+  fieldset.stack { min-inline-size: 0; }
+  @container (max-width: 22rem) {
+    .academic-title h1 { font-size: 1.36rem; }
+    .academic-title .button, .timetable-heading .button { padding-inline: .625rem; gap: .25rem; }
+    .timetable-heading .section-title { font-size: 1.08rem; }
+  }
   .shell > header { flex-wrap: wrap; }
   .preview-label {
     @apply ml-1 rounded-full bg-vanilla px-2 py-1 font-bold text-action;
@@ -34,6 +63,18 @@
   .task-line label { @apply min-w-touch justify-center gap-0; }
   .priority { @apply rounded-full bg-[#f5eedf] px-2 py-1 text-xs font-bold capitalize; }
   .priority.high { @apply bg-petal text-error; }
+  .priority.urgent { @apply bg-error text-white; }
+  .task-views .tabs { @apply grid grid-cols-3 gap-1 text-meta; }
+  .task-views .tabs button { @apply min-w-0 px-1; }
+  .quick-add { @apply grid grid-cols-2 gap-2; }
+  .quick-add .button { @apply px-3; }
+  .entry.agenda { align-items: flex-start; }
+  .entry.agenda strong { width:5rem; }
+  .entry.agenda .dot { @apply size-2.5; }
+  .entry.exam + .entry.exam { margin-top: .5rem; }
+  @container (min-width: 40rem) {
+    .task-views .tabs { @apply grid-cols-6; }
+  }
   .priority.low { @apply bg-[#e6efda] text-success; }
   .daily-summary {
     @apply grid grid-cols-2 items-center rounded-card border border-line py-3 text-center text-meta;
@@ -44,18 +85,20 @@
   .daily-summary strong { @apply font-extrabold; }
   .tabs.timer-modes { @apply my-0 text-meta; }
   .timer-modes [aria-pressed=true] { @apply bg-butter; }
-  .flower-bed {
-    @apply mt-4 flex items-end justify-center gap-2 rounded-card bg-[#dfe9bd] p-3;
-  }
-  .flower-bed svg:nth-child(odd) { transform: rotate(-9deg); }
-  .flower-bed svg:nth-child(even) { transform: rotate(8deg) scale(.8); }
   .clock {
     @apply relative flex aspect-square w-full max-w-56 flex-col items-center justify-center;
   }
   .clock svg { @apply absolute inset-0 size-full; }
-  .clock [role=timer] { font-size: clamp(2.1rem,12vw,3.35rem); }
   .focus-card { @apply gap-4 py-6; grid-template-columns: minmax(0,1fr); }
-  .focus-card > div:has(select) { width:min(100%,19rem); text-align:left; }
+  .focus-card.rest { background:#e7efd9; }
+  .focus-card .focus-links { @apply grid gap-3 w-full text-left; max-width:32rem; }
+  @media (width >= 36rem) { .focus-links { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (prefers-reduced-motion:no-preference) {
+    .dial-ring { transition:stroke-dashoffset .3s linear; }
+  }
+  .clock [role=timer] { letter-spacing:-.045em; font-size:clamp(2rem,10vw,2.8rem); }
+  .focus-card .clock { max-width:16rem; }
+  .focus-card select { background:var(--color-cream); }
   .dialog-body { overflow-wrap:anywhere; }
   .stack input, .stack select { max-width:100%; }
   @media (width < 24rem) {

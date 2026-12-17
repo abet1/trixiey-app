@@ -1,0 +1,58 @@
+@layer components {
+  .connection-notice {
+    @apply sticky top-0 z-30 flex items-center justify-center gap-2 bg-coffee px-4 pb-2 text-center text-meta font-bold text-cream;
+    padding-top: calc(.5rem + env(safe-area-inset-top));
+    padding-inline: max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
+  }
+  .connection-notice svg { flex: none; }
+  .install-guide { @apply mt-3 w-full border-t border-line pt-3 text-left; }
+  .install-guide summary { @apply flex min-h-touch cursor-pointer items-center gap-2 font-extrabold text-action; }
+  .install-guide summary::after { content:"+"; margin-left:auto; font-size:1.2rem; }
+  .install-guide details[open] > summary::after { content:"−"; }
+  .install-guide summary::-webkit-details-marker { display:none; }
+  main.min-h-dvh {
+    padding-block: max(2rem,env(safe-area-inset-top)) max(2rem,env(safe-area-inset-bottom));
+    padding-inline: max(1.5rem,env(safe-area-inset-left),env(safe-area-inset-right));
+  }
+}
+
+html {
+  scroll-padding-top: calc(3rem + env(safe-area-inset-top));
+  scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+body { min-height: 100dvh; }
+dialog {
+  overflow-y:auto;
+  scroll-padding-block: 1rem;
+  max-height: min(90dvh,calc(var(--visible-height,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem));
+  max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+dialog.sheet .dialog-body {
+  padding-inline: max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
+}
+html[data-keyboard] .dock { visibility:hidden; }
+html[data-keyboard] dialog {
+  top: var(--visible-top);
+  bottom:auto;
+  margin-block: .5rem;
+  max-height: calc(var(--visible-height) - 1rem);
+}
+html[data-keyboard] { scroll-padding-bottom: 2rem; }
+input:not([type=checkbox]), textarea, select {
+  font-size:max(1rem,16px);
+  scroll-margin-block:1rem;
+  min-width:0;
+}
+input:is([type=date],[type=time]) { min-inline-size:0; }
+input::-webkit-date-and-time-value { min-height:1.5em; text-align:left; }
+@media (max-height: 30rem) and (orientation:landscape) {
+  .shell .dock {
+    bottom:0;
+    width:min(36rem,100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    padding: .25rem .4rem max(.25rem,env(safe-area-inset-bottom));
+    border-radius:1rem 1rem 0 0;
+  }
+  .dock a { min-height:44px; }
+  .dock span { height:1.6rem; }
+  .shell { padding-bottom:calc(5.5rem + env(safe-area-inset-bottom)); }
+}

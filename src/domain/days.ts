@@ -1,10 +1,17 @@
 // Represent a civil date at UTC midnight so device timezone and DST cannot shift the grid.
+export function dayReader(zone:string) {
+  const formatter=new Intl.DateTimeFormat("en-CA",{
+    timeZone:zone,day:"2-digit",month:"2-digit",year:"numeric",
+  });
+  return (instant:number|Date)=>{
+    const parts=formatter.formatToParts(instant);
+    const get=(part:string)=>Number(parts.find(p=>p.type===part)?.value);
+    return Date.UTC(get("year"),get("month")-1,get("day"));
+  };
+}
+
 export function civilDay(now: Date, zone: string) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone, day: "2-digit", month: "2-digit", year: "numeric",
-  }).formatToParts(now);
-  const get = (part: string) => Number(parts.find(p => p.type === part)?.value);
-  return Date.UTC(get("year"), get("month") - 1, get("day"));
+  return dayReader(zone)(now);
 }
 
 export function formatDay(day: number, options: Intl.DateTimeFormatOptions) {

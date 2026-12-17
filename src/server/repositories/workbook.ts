@@ -1,6 +1,6 @@
 import "server-only";
 import type { Sheets,Grid } from "../google/sheets.ts";
-import { check,decodeRow,encodeRow,headers,naturalKey,StoreError,digest,type Tab,type Row } from "./schema.ts";
+import { check,decodeRow,encodeRow,headers,naturalKey,StoreError,digest,legacyDigest,v2Digest,v3Digest,v4Digest,type Tab,type Row } from "./schema.ts";
 
 export type Located<K extends Tab> = { row:Row<K>; positions:number[] };
 export type Tables = { [K in Tab]: Map<string,Located<K>> };
@@ -15,14 +15,25 @@ export function decodeTable<K extends Tab>(book:string,tab:K,grid:Grid) {
     check(naturalKey(book,tab,row)===row.id,"INVALID_LOGICAL_ID");
     const match=records.get(row.id);
     if (match) {
-      check(JSON.stringify(row)===JSON.stringify(match.row),"DIVERGENT_DUPLICATES",409);
+      // An immutable session has one identity even if delivery metadata differs.
+      const comparable=tab==="FocusSessions"
+        ? {...row,createdAt:match.row.createdAt,updatedAt:match.row.updatedAt,lastMutationId:match.row.lastMutationId}
+        : row;
+      check(JSON.stringify(comparable)===JSON.stringify(match.row),"DIVERGENT_DUPLICATES",409);
       match.positions.push(i+2);
     } else records.set(row.id,{row,positions:[i+2]});
   });
   if (tab==="SchemaMeta") {
     const versions=[...records.values()] as Located<"SchemaMeta">[];
-    check(versions.length===1 && versions[0].row.version===1 && versions[0].row.headerDigest===digest &&
-      versions[0].row.migrationKey==="initial-v1","MIGRATION_REQUIRED");
+    const markers=[["initial-v1",legacyDigest],["academics-v2",v2Digest],["calendar-v3",v3Digest],["focus-v4",v4Digest],["personalization-v5",digest]];
+    let previous=0;
+    for(const {row} of versions) {
+      const expected=markers[row.version-1];
+      check(expected && row.version>previous && row.migrationKey===expected[0] &&
+        row.headerDigest===expected[1],"MIGRATION_REQUIRED");
+      previous=row.version;
+    }
+    check(previous===5,"MIGRATION_REQUIRED");
   }
   return records;
 }

@@ -191,3 +191,294 @@ Verified the service account against the supplied key locally, configured the ig
 Removed Google Sign-In, the OAuth enrollment utility and next-auth at the owner's request. The service account still connects to Sheets. Use [private invitations](docs/GOOGLE_SETUP.md) with `npm.cmd run invite`. A one-time link expires after 24 hours. The first browser to redeem it gets a signed HttpOnly cookie for 90 days. Settings can forget that browser. Rotate the signing secret to revoke all access. Preserve the random redemption markers in workbook named ranges.
 
 After checking the package root, ran `npm.cmd uninstall next-auth --no-fund --no-audit`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (34 passed), `npm.cmd run build` and `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` (38 passed in Chromium and WebKit). All succeeded. A separate loopback test with the development service account successfully redeemed a fresh invite, denied replay, read the private workspace and cleared the cookie. It added one named range on the schema header and changed no academic records. The Git index was checked for local credentials and workbook identifiers. Deployment, physical phone testing and live academic edits remain unverified.
+
+## Phase 05 · 2026-12-16 · Semesters, subjects and class schedules
+
+The owner specified academics for Phase 05. Task expansion from the earlier roadmap is deferred.
+
+### Implementation
+
+- Added editable terms and one nullable active semester through Settings. Active status sets the default for new subjects. All unarchived terms contribute classes within their inclusive dates, including overlapping terms.
+- Subject forms include a named color swatch, code, professor, optional notes and room. Weekly meetings include local weekday, time, room, class type and separate notes. Archiving hides affected classes, preserves links and history, and clears the active selection when needed.
+- Home, Calendar and the weekly timetable use the same civil date projection. Asia/Manila is the default. The list view includes class notes. ScheduleExceptions stores one deterministic record per changed original date. Moving, cancelling and restoring never generate future class rows.
+- Server validation checks active parents, date and time bounds, dependent exceptions, revision and reference integrity. Server overlap warnings include the affected subject, date and times. Save anyway confirms the conflict. Editing fields resets confirmation. Editors keep the draft on failure.
+- Added the [schema v2 migration and recovery plan](docs/DATABASE_SCHEMA.md) and updated the [workspace contract](docs/API_CONTRACT.md). No new packages.
+
+### Checks and results
+
+Confirmed package.json and matching `npm.cmd prefix`. The first type check identified incomplete fields and generic snapshot typing during implementation. The first full Playwright run passed 40 of 42 cases. An old test matched both an occurrence and the weekly series during navigation. It now waits for Home and checks the schedule link. Added an archive and history workflow.
+
+| Final command | Result |
+| --- | --- |
+| `npm.cmd run lint` | Passed with zero warnings |
+| `npm.cmd run typecheck` | Passed |
+| `npm.cmd run test` | 43/43 passed across seven files |
+| `npm.cmd run build` | Passed. Private routes remain dynamic |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` | 44/44 passed across Chromium and WebKit |
+
+Reviewed 320 px fixture screenshots at `out/phase05/week-chromium.png` and `out/phase05/week-webkit.png`. The compact heading, week controls, day labels and meeting times fit within the viewport. The automated suite also exercises list mode, 375 px overlap confirmation and the existing shell width matrix. Physical iPhone, VoiceOver and hosted deployment remain unverified.
+
+### Development workbook
+
+Verified the migration and repeat run on an in-memory copy of the live development workbook. Its academic grids were empty. Ran `npm.cmd run db:migrate -- development` twice. The first command saved a private local snapshot under ignored .private, changed the Subjects and Schedules headers and added the SchemaMeta v2 marker. Readback matched the transformed copy. The repeat validated v2 with no further writes. Node emitted a module-type performance warning.
+
+An isolated production build on loopback with development configuration denied anonymous API access and redeemed a test invitation, adding one named range. The authorized workspace read, Manila timezone, three academic routes and cookie removal passed. Academic mutation tests used synthetic fixtures. No academic rows were added to Google. Production was untouched. Existing v1 deployments must follow the migration procedure before using the new build. Sheets still lacks transactional isolation between concurrent writers.
+
+### Manual review
+
+1. Run `npm.cmd run dev` and open Bloom in a remembered browser. If needed, run `npm.cmd run invite` separately and open the resulting private localhost link.
+2. In Settings open Semester management, create a term spanning today and make it active. Add a subject and two weekly classes. Check both views, including an overlapping time and a back-to-back time.
+3. Tap one meeting to move it across weeks. Compare Home and Calendar, then use Changed classes to cancel and restore it. Reload to verify persistence. Archive the active term and verify that the selection clears and history remains.
+
+**Stopped after Phase 05.**
+
+## Phase 06 · 2026-12-16 · Calendar, tasks and academic countdowns
+
+### Delivered
+
+- Home and the three Calendar views use the same civil-day projection. It merges weekly meetings and exceptions with events and dated tasks. Dates use the workspace timezone, Asia/Manila by default. A task has one ID and never creates an Events row. Clearing its deadline removes it from Calendar.
+- Quick add uses the selected day on Home and Calendar. Tasks starts undated except in Today. The editor supports four priorities, subject, notes, deadline, time, ordered subtasks, explicit completion and reopening. Deletion archives the record after confirmation. Search includes steps. Combine status, subject, priority and deadline filters and sort by deadline, priority or newest.
+- Home links daily progress to Today. Upcoming deadlines count local calendar days. Open date-only tasks become overdue at the following local midnight and timed tasks at their due minute. Completed tasks leave reminders. Exams, semester breaks and custom countdowns use start dates. All-day ranges include their last day. Timed ranges exclude their end. Finished events stay in calendar history with an end or past label.
+- The server validates time pairs, intervals, priorities, colors, dates, subject references and step ownership. Clients wait for the confirmed snapshot. Failed writes retain drafts and reuse creation and operation IDs for unchanged retries. Separate Sheets appends and updates still lack transactional isolation. Refresh before resolving conflicts or abandoning a save with an uncertain result.
+
+### Development workbook
+
+Ran the [v3 migration](docs/DATABASE_SCHEMA.md) twice in memory on a copy of the development workbook. Its academic grids were empty. Verified unchanged entity rows, then ran `npm.cmd run db:migrate -- development` twice. The first run backed up the managed grids under ignored .private, added Events.color and the calendar-v3 schema marker and verified readback. The second validated v3 with no changes. Node reported a module-type performance warning. Existing v1 and v2 installations need the documented migration before starting this build.
+
+An isolated production build on loopback with a temporary development signing key rejected anonymous workspace reads. Authenticated reads of the upgraded Google workbook, timezone, Calendar and Tasks pages and clearing the test cookie passed. CRUD and failure tests used synthetic data. No academic rows were written to Google. No production workbook, deployment or physical iPhone was tested.
+
+### Checks
+
+Verified local package.json and `npm.cmd prefix`. The first browser suite passed 52 cases. Added a clock rollover check after connecting the Today filter to Home. A simulated future leap day exceeded the test session expiry on visibility change. Moved the test to the previous leap day to exercise the same midnight transition with a valid session.
+
+| Final command | Result |
+| --- | --- |
+| `npm.cmd run lint` | Passed with zero warnings |
+| `npm.cmd run typecheck` | Passed |
+| `npm.cmd run test` | 50/50 passed across eight files |
+| `npm.cmd run build` | Passed with dynamic private routes |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` | 54/54 passed across Chromium and WebKit, including the midnight case in a Los Angeles browser |
+| `git diff --check` | Passed. Reviewed changed and untracked files for local credentials and checked ignore rules for screenshots and private snapshots |
+
+Reviewed the 320 px synthetic screenshots at `out/phase06/month-chromium.png`, `out/phase06/month-webkit.png`, `out/phase06/tasks-chromium.png` and `out/phase06/tasks-webkit.png`. Month controls and task tabs fit without horizontal scrolling. The shell suite checks widths of 320, 375, 390, 430, 768 and 1440 px.
+
+### Manual review
+
+1. Run `npm.cmd run dev` and open a remembered development browser. If needed, use `npm.cmd run invite` and open the ignored private link.
+2. From Calendar, add a two-day break and a timed exam. Compare month, week, agenda and Home. Move the exam and check the countdown. Confirm deletion removes it everywhere.
+3. Add an undated task. Add a subject, steps and deadline, then check it on Calendar. Open Today from Home, reopen it, remove its date and reload. Check that Tasks still lists it and Calendar does not.
+4. In a test environment, interrupt a save and verify the draft survives. Retry unchanged and check for one record. Review small-screen keyboard interaction, touch targets and VoiceOver on an iPhone.
+
+**Stopped after Phase 06.**
+
+## Phase 07 · 2026-12-16 to 2026-12-17 · Focus timer and session history
+
+### Delivered
+
+- Focus, short break and long break use 25, 5 and 15 minutes by default. Settings allow 1–180 whole minutes and 1–12 rounds per long break, default four. Running and paused sessions retain the plan from their start. Subjects and tasks are optional.
+- Start, pause, resume, reset, skip break and completion are explicit state transitions. A running phase uses the start instant plus the remaining plan. Pausing closes an active interval. Returning late completes only that phase at its target. A completed phase offers the next mode and waits for Start. Confirming a reset keeps positive active focus time as a partial record without a flower or cycle credit. Breaks add no study time. Totals split active intervals at local midnight.
+- IndexedDB stores one workspace record for timer state, local mute preference and pending results. The authenticated environment and profile ID partition records. Tabs use transactional revision checks, BroadcastChannel and a Web Lock for sync. The immutable session UUID also identifies the operation on every retry. Only matching acknowledgments remove queued results. Conflicts stay visible for review. See [recovery protocol](docs/ARCHITECTURE.md).
+- The Focus view includes a floral progress ring, reduced-motion support, gesture-enabled chime, mute control, settings sheet, history, pending status and retry. A confirmed online sign-out clears timer partitions across this browser. Cancel to keep unsynced work. Expiry leaves the recovery state for reauthorization. A failed offline sign-out keeps the queue and requires reconnecting.
+
+### Development and limits
+
+Verified the [v4 migration](docs/DATABASE_SCHEMA.md) twice on an in-memory development copy. The academic grids were empty. Ran `npm.cmd run db:migrate -- development` twice. The first run saved a private snapshot under ignored .private, added FocusSessions.taskId and the focus-v4 marker and verified all grids. The second run validated v4 without writes. Node reported a module-type performance warning. Existing v1–v3 workbooks require migration. No production workbook was changed.
+
+Every browser profile has its own run and cycle counter, initially seeded from completed history. Independent devices can overlap. Sheets does not provide transactional isolation between writers. Duplicate session IDs with identical immutable data and operation ID count once even when server audit times differ. Divergent records require review. Device clock changes can affect timing. Correct a backward clock and retry. Site-data eviction can lose pending results. Timer recovery requires IndexedDB, Web Locks and BroadcastChannel.
+
+Offline finishing works in an already loaded, authorized planner. Opening a closed private page still needs an online workspace read. iOS can suspend the app or audio. Completion sound is best effort and may need another tap after reload. Physical iPhone sleep, actual speaker output, VoiceOver and hosted production remain unverified.
+
+### Verification
+
+Confirmed the checkout package.json and matching `npm.cmd prefix`. The production build on loopback with a temporary signing key denied anonymous API access, read the actual development v4 workspace and its timer partition and Manila timezone, opened the protected Focus page and cleared the test cookie. Session mutations, retries and outage simulations used synthetic records. No live study session was added.
+
+The first targeted Playwright run found an ambiguous alert locator and a check that read the local queue before sync. Scoped the alert and waited for acknowledgment in both tabs. The full suite initially passed 64 of 66 tests. Updated the existing sign-out test to confirm the new warning. A later WebKit run caught a rapid Pause and Reset sequence using a stale revision. Controls now wait for the IndexedDB write to finish, and stale reset confirmations display a review message.
+
+Reviewed the paused timer with synthetic data at 320 px in `out/phase07/focus-chromium.png` and `out/phase07/focus-webkit.png`. The dial, mode selector and controls fit without horizontal scrolling. Task selection and history are reachable below the fold.
+
+After reconnecting to the workspace, repeated the gates for the revision guard. The first `npm.cmd run test` on the slower host passed 59 of 60. The authorization test exceeded the five-second limit. A single worker and longer command-line timeout passed all cases with the same assertions.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd run lint` | Passed with zero warnings |
+| `npm.cmd run typecheck` | Passed |
+| `npm.cmd run test -- --maxWorkers=1 --testTimeout=30000` | 60/60 passed across nine files |
+| `npm.cmd run build` | Passed. Focus, the planner pages and private API remain dynamic |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=1` | 66/66 passed, 33 Chromium and 33 WebKit, including rapid Pause and Reset |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=1 --project=webkit --repeat-each=3 -g "focus controls and garden guide"` | 3/3 additional WebKit runs passed |
+| `git diff --check` | Passed. Checked 60 modified and untracked files for local secrets and confirmed exclusions for .env.local, snapshots and screenshots |
+
+### Manual review
+
+1. Run `npm.cmd run dev` and open the authorized development planner. Use `npm.cmd run invite` for a private one-time link if needed. Open Focus and set one-minute durations and a two-round cycle for a short trial.
+2. Choose a task, start and pause. Reload, wait and resume. Compare a second tab. Lock the phone through the deadline, then reopen. Check for one completed result, the offered break and no automatic start.
+3. Skip the break. Finish the second round with the loaded page offline. Reconnect, check for a single synced result and the long break. Confirm the warning before forgetting this browser, then cancel to keep access.
+4. Check that reset retains only active time, breaks add no study minutes and mute is remembered. Restore preferred durations afterward.
+
+**Stopped after Phase 07.**
+
+## Phase 08 · 2026-12-17 · My Little Garden, achievements and study analytics
+
+### Delivered
+
+- Garden and Home use authenticated FocusSessions and Tasks from the existing v4 workspace. No new worksheet, migration, credentials, counters or packages. Pending timer records stay separate until confirmed. The Sheets reader collapses multiple physical rows for the same immutable session when only server audit times or delivery IDs differ. Conflicting study values still fail closed.
+- A full focus with recorded active time matching the plan earns one flower keyed by its session UUID. Finish instant and UUID determine the order. Flowers 1–4 are daisies, 5–9 tulips and 10 onward sunflowers. Earlier flowers remain in their plots. A new illustrated landscape shows at most ten blooms, with plot navigation, a text journal and reduced-motion support. Inactivity has no effect.
+- First Bloom, tulips and sunflowers unlock at 1, 5 and 10 full sessions. Growing Strong and In Full Bloom require 5 and 25 hours of active study. Little Wins uses 25 currently completed, unarchived tasks and Wildflower Garden uses 50 full sessions. Reopening or archiving tasks can change Little Wins progress.
+- The seven-day chart and subject breakdown use Monday through Sunday in the workspace timezone (Asia/Manila by default), even with Sunday-first calendar display. Reports split active intervals at local midnight, count full sessions by finish date and count tasks by completion date. Partial work contributes time only. Breaks and pauses add zero. Archived subject labels and unassigned time remain visible. Home links to study details and keeps deadline progress separate.
+
+### Checks
+
+Verified package.json and matching `npm.cmd prefix` in the checkout. Unit and repository tests include exact thresholds, duplicate and conflicting physical records, stable order, extended inactivity, the Sunday/Monday boundary, pauses, partial sessions and empty data. The targeted production browser run `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2 garden.spec.ts` passed 6/6.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd run lint` | Passed with zero warnings |
+| `npm.cmd run typecheck` | Passed |
+| `npm.cmd run test` | 75/75 passed across ten files |
+| `npm.cmd run build` | Passed. Garden, Home and Focus remain dynamic |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2` | 72/72 passed, 36 Chromium and 36 WebKit |
+| `git diff --check` | Passed. Reviewed the diff and untracked files. A scan of all 70 changed and untracked files found no local credentials. Confirmed screenshots and private backups are ignored |
+
+### Manual review
+
+1. Use `npm.cmd run dev` in this checkout and open Bloom on a remembered development browser. For a new browser use `npm.cmd run invite` and the ignored private link. A Phase 07 workbook needs no changes.
+2. Compare the Home summary with Garden. Choose a day and week, switch the subject breakdown, and check the journal and milestone details. Confirm a break and a partial reset earn no flower. Complete and sync a full focus, reload and check for one new bloom.
+3. Review the local synthetic screenshots in `out/phase08/`. The empty plot at 320 px and five- and sixty-session gardens at 390 px cover the zero state, placement and pagination. Study and badges screenshots show subject totals and all seven earned milestones.
+
+No test records were written to Google. The browser tests used synthetic data with a Los Angeles device clock and Manila reporting. Live personal activity, hosted deployment, physical iPhone and VoiceOver were not tested in this phase.
+
+**Stopped after Phase 08.**
+
+## Phase 09 · 2026-12-17 · Letters and personalization
+
+### What changed
+
+Home greets the profile nickname using the configured local time. Morning runs until noon, afternoon until 18:00 and evening until midnight. Settings offers two fixed alternatives, an editable name, nickname and degree, and switches for the sunflower mascot and decorative motion. About Bloom shows the preferred name and program privately. An optional inline Home tour saves completion or Skip to Settings, with replay through Explore Bloom.
+
+The server projects one daily encouragement from enabled, unarchived messages sorted by UUID using the profile’s local calendar day ordinal. A matching dated note takes precedence. Both workspace read and write responses withhold future messages including titles, dates and IDs. Home and Letters share the result. Crossing midnight prompts a refresh on the next visible clock tick or return to the app. A connection is needed for new content. Special letters remain available after release. The permanent Made for You envelope and quiet empty states stay reachable. The reader preserves plain text and paragraph breaks and supports keyboard dismissal, focus return and reduced motion. No read receipts, monitoring, location collection, administrator login, reports or new dependencies were added.
+
+### Database and personal letters
+
+- Tested v5 twice on an in-memory copy of the development workbook. Verified that existing records were unchanged. Ran `npm.cmd run db:migrate -- development` twice. The first run wrote a private backup to ignored .private, added four Settings headers and the personalization-v5 marker, then verified readback. The second validated v5 without writes. For other existing workbooks follow the [migration procedure](docs/DATABASE_SCHEMA.md). New ones use `npm.cmd run db:init -- development`.
+- Verified a read-only preview of the sample with development v5 and write methods disabled. Actual imports and preference changes were tested with synthetic worksheets only. No private or sample letter was added to the live workbook. No production changes. Node reported the existing module-type performance warning.
+- **Replace the fictional examples in a private copy of [messages.example.json](seeds/messages.example.json) before deployment.** See [private letters](docs/GOOGLE_SETUP.md#private-letters). The importer reads only ignored `.private/messages.json`. Preview with `npm.cmd run messages:import -- development` and apply reviewed test entries with `npm.cmd run messages:import -- development --apply`. Stable keys update existing rows. An interrupted import can be partial, so preview again before resuming. Limit spreadsheet access because workbook editors can see future drafts.
+
+### Verification
+
+Confirmed local package.json and matching `npm.cmd prefix`. An early lint run flagged the unused v4 fixture digest while the migration test was pending. The completed test uses it.
+
+- `npm.cmd run lint` and `npm.cmd run typecheck` passed.
+- `npm.cmd run test` passed 80 tests in 11 files, including date rollover, daily rotation, authenticated read and write filtering, onboarding persistence, migration and import replay.
+- `npm.cmd run build` passed. Private pages remain dynamic. Checked 36 client and prerendered assets for local secrets, profile literals and example copy.
+- `git -c core.safecrlf=false diff --check` passed. Checked changed and untracked files for local credentials and confirmed ignores for .env.local, private JSON, migration snapshots and screenshots.
+
+- `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2 --reporter=dot` passed all 82 Chromium and WebKit tests in 2 minutes on the local build with synthetic workspaces. Includes a live page crossing local midnight, literal markup, profile saves, tour completion and skipping, focus restoration, reduced motion and Letters at 320, 375, 390, 430, 768 and 1440 CSS pixels. Playwright workers reported a console color warning.
+
+### Manual review
+
+Run `npm.cmd run dev` and open the authorized development planner. On first Home visit, skip or finish the tour, refresh and verify it stays dismissed. Try Explore Bloom from Settings, edit the nickname and greeting, save and return to Home. Check About for the name and degree. In Letters, try the permanent and dated envelopes, Escape and Back to letters, then disable decorative animation. An empty workbook should offer a quiet mailbox. Test long text on a physical iPhone before handover. Physical iPhone and production checks were not run.
+
+Inspected the 390px Letters list and 320px reader with fictional content. Local captures are in ignored `out/phase09/letters-chromium.png`, `out/phase09/read-chromium.png`, `out/phase09/letters-webkit.png` and `out/phase09/read-webkit.png`.
+
+**Stopped after Phase 09.**
+
+## Phase 10 · 2026-12-17 · Progressive Web App and iPhone optimization
+
+### Scope and decisions
+
+- Read the project instructions, docs index, prior progress, timer and device-session contracts, local Next.js guides and current [Next.js PWA guide](https://nextjs.org/docs/app/guides/progressive-web-apps), [Apple install guide](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios), [WebKit cookie guidance](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/), [safe areas](https://webkit.org/blog/7929/designing-websites-for-iphone-x/) and [storage policy](https://webkit.org/blog/14403/updates-to-storage-policy/).
+- Added an App Router manifest with stable root ID, scope and launch URL, standalone mode and cream theme. Drew the sunflower in art/bloom.svg and rendered opaque 192px, 512px, maskable 512px and Apple 180px PNGs using the installed Sharp library. No new runtime packages or schema changes.
+- Registered the production worker on secure origins. Only seven fixed public recovery files are precached. Installation omits credentials, checks the public marker and MIME types, and rejects redirects. Authentication, APIs and personal data stay out of Cache Storage. HTTP errors and redirects pass through. Versioned updates wait for open windows to close. Activation removes old Bloom public caches and preserves unrelated caches and IndexedDB.
+- The neutral fallback reads only a separate display record in the existing timer transaction. It shows remaining or paused time and pending status without academic content. A closed planner reaching zero offline finalizes once upon authenticated reconnect using the original deadline. A loaded planner retains its existing offline timer queue. Academic saves blocked by offline status keep the editor open for explicit retry.
+- Settings and login include the installation guide and detect standalone mode. A masked same-origin invitation field lets the installed app redeem a fresh link through the existing device session route. Safe insets, dynamic viewport height, keyboard-aware dialog layout and dock, scrollable forms and 16px minimum input text support small screens.
+
+### Local verification
+
+Confirmed package.json and matching `npm.cmd prefix`. Used Node 24 and the existing npm lockfile.
+
+- `npm.cmd run lint` and `npm.cmd run typecheck` passed.
+- `npm.cmd run test` passed all 84 tests in 12 files. Coverage includes recovery projection privacy, clock boundaries, worker exclusions, navigation errors, rejected install responses and cache cleanup.
+- `npm.cmd run build` passed. The manifest is static and private routes are dynamic. Scanned 42 public, client and prerendered assets for local credentials, profile literals and example messages. Checked ignored files and scanned the working tree for credentials.
+- Initial targeted Playwright checks exposed an ambiguous heading selector and [worker interference with WebKit network mocks](https://playwright.dev/docs/network#missing-network-events-and-service-workers). Tightened the selector. WebKit uses a test-page fixture only for the synthetic workspace in the worker suite. Other WebKit suites block workers to preserve request routing. An invitation test also timed out on a same-document hash transition. Login now bypasses the worker, and the browser test follows an external-style navigation into the invitation and verifies fragment removal. The targeted WebKit rerun passed.
+
+- `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2 --reporter=dot` passed all 92 Chromium and WebKit tests in 2.5 minutes. The production worker ran in both dedicated PWA suites. Checked the public cache allowlist, unrelated-cache preservation, redirects and cookie persistence on reload, simulated standalone help, offline draft retry after rotation, offline timer reload at 15:00 and exactly one sync after the deadline. Shell widths covered 320, 375, 390, 430, 768 and 1440 CSS pixels. Workers logged a harmless console color warning.
+- `git -c core.safecrlf=false diff --check` passed. Local synthetic screenshots are in ignored `out/phase10/guide-chromium.png`, `out/phase10/offline-chromium.png`, `out/phase10/guide-webkit.png` and `out/phase10/offline-webkit.png`.
+
+### Manual installation and remaining checks
+
+Use `npm.cmd run build` then `npm.cmd run start` on the configured loopback origin for local preview. For an iPhone, follow [installation and access recovery](docs/IPHONE.md) on an authorized HTTPS origin. Verify the real Home Screen cookie transfer, separate sign-out, native keyboard and safe areas, VoiceOver, display zoom, gestures, lock and force-quit behavior, storage eviction and update with pending work. Browser emulation cannot confirm these. No physical iPhone, production deployment, live private data edits or push notifications were used.
+
+**Stopped after Phase 10.**
+
+## 2026-12-18 - Direct entry after Phase 10
+
+The owner explicitly chose read and edit access for anyone with the regular URL. This replaces the earlier browser invitations. No automatic device enrollment, administrator or alternate sign-in remains. Anyone who reaches the deployment can read the profile, academic data and released messages, change settings and modify planner records. Do not add sensitive material. Keep the Google workbook restricted. The server still validates worksheet data, filters future messages, and keeps credentials off the client.
+
+Completed the existing partial direct-entry changes. Removed the obsolete invitation CLI, prompt, session endpoint and test cookies. Legacy /login bookmarks discard the old invitation fragment and route to Home. The /home alias redirects before the app loads the workbook. Settings retains local timer clearing with an explicit unsynced-work warning. The worker uses bloom-public-v2. The server keeps BLOOM_DEVICE_SECRET as the write proof key for compatibility. Every reader can obtain a valid proof. Origin checks and proof validation reduce cross-site and stale-workbook writes without identifying a visitor.
+
+### Verification
+
+- Confirmed the local package.json and matching npm.cmd prefix. Ran npm.cmd run lint and npm.cmd run test. Lint passed, as did all 84 Vitest tests in 12 files. The workspace tests cover cookie-free access, unreleased letters, invalid origins, missing proofs, changed workbooks and mismatched timer owners.
+- A clean Chromium profile opened Home on loopback using the development Sheets repository with no cookies. Only API reads were allowed. No live records were changed or captured.
+- The first production browser run passed 88 of 90 checks. Chromium and WebKit both found the /home shortcut could stall when the workspace was unavailable. Moved the redirect outside the planner shell and added a direct HTTP redirect assertion.
+
+### Manual review
+
+Run npm.cmd run dev and visit http://localhost:3000/ using the configured development origin. Open a private window, visit /login and then /calendar directly, and confirm the planner loads without an invitation. In Settings, review Clear local timer data and cancel to keep pending work. For an installed copy, close and reopen online to pick up the update. See [iPhone setup](docs/IPHONE.md). No production deployment, physical iPhone test or GitHub push was performed.
+
+### Final checks after the shortcut fix
+
+- `npm.cmd run typecheck` and `npm.cmd run build` passed. The obsolete session endpoint is absent. Both aliases redirect before loading the planner.
+- `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=4 --reporter=dot` passed 89 of 90 checks including all direct access, legacy bookmark, timer and offline cases. The WebKit profile test exceeded its 30-second timeout under concurrent load. `npm.cmd run test:e2e -- --project=webkit --workers=1 tests/e2e/letters.spec.ts:50` with the same environment passed on the unchanged build in 14.4 seconds. All 90 passed across the two runs.
+- `git -c core.safecrlf=false diff --check` and a local credential scan of changed and untracked files passed. No subsequent phase started.
+
+## Phase 11 - opt-in Web Push and reminders
+
+Direct entry is unchanged. Anyone with the URL can still read and edit the planner. Because this is a public workspace, notification actions use a separate recipient key and a signed 90-day device cookie. This authenticates possession of the key, without Google Sign-In or a planner invitation. No public workspace write can enroll a device, edit its preferences or trigger a test. Shared planner edits can still affect reminders. Generic lock-screen text is the default.
+
+- Added per-device choices, deliberate permission request, installation and denial guidance, test and disable controls. Existing worker displays visible alerts and validates notification destinations. The server validates browser endpoints and keys, stores subscriptions and choices in authenticated ciphertext and retires expired endpoints.
+- Added daily Vercel Cron and an independent optional Apps Script source. Digest and advance reminders use profile-local time, bounded windows, quiet hours, current class exceptions and open tasks. Dispatch reads exclude letters, focus history and subtasks. Deterministic device and reminder IDs, durable scheduler slots, pending log reservations and no blind retries reduce duplicate sends. Ambiguous outcomes can miss deliveries. Concurrent Sheets writes can still conflict or duplicate them.
+- Added web-push 4.0.0 and @types/web-push 3.6.4 to npm and the lockfile. The v5 worksheet headers stay unchanged. Do not load legacy plaintext delivery records. See [notification setup and official references](docs/NOTIFICATIONS_SETUP.md) for operator instructions, quotas and limitations.
+
+### Setup and verification
+
+1. From the checkout on Node 24 confirm `npm.cmd prefix`, then use `npm.cmd ci` and `npx.cmd playwright install chromium webkit` on a fresh machine. Configure isolated Sheets environments as in [Google setup](docs/GOOGLE_SETUP.md).
+2. Run `npm.cmd run push:keys` separately for each environment, replace the generated contact placeholder and configure the private variables outside Git. Share only the dedicated alert unlock key privately with the intended recipient. Rebuild and start with `npm.cmd run build` and `npm.cmd run start`. The worker requires a production build. Use HTTPS on the iPhone.
+3. Verify opt-in, generic and detailed displays, quiet hours, a test send, independent devices and removal. Confirm production Cron dispatch during 00:00-00:59 UTC. Only install the separate private Apps Script trigger if advance alerts are wanted. No guarantees about delivery time, background alarms or exactly-once delivery.
+
+### Local results
+
+- Confirmed the checkout prefix before running npm. `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run test` passed, 97 tests in 14 files. Tests use synthetic records, test-only keys, real Web Push payload generation and simulated network responses.
+- A local Node VM check of `scripts/notifications.gs` with simulated Apps Script services verified idempotent installation, the 15-minute trigger, target validation, bearer and request slot. No real scheduler was installed.
+- The first production Playwright run passed 92 checks. An added subscription test initially called the Playwright request URL accessor incorrectly. Correcting the test fixture made all four targeted enable and denial checks pass with `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- tests/e2e/notifications.spec.ts --workers=2 --reporter=dot`.
+- Final `npm.cmd run build` passed. With `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2 --reporter=dot` all 96 Chromium and WebKit checks passed in 3.1 minutes, including simulated iPhone installation, unsupported APIs, denied permission, opt-in, device test and unsubscribe at 320 CSS pixels.
+- `git -c core.safecrlf=false diff --check` and the local credential scan passed. The 24 production browser JavaScript chunks checked contained no server credential names or configured secret values.
+- No live subscriptions, real keys, production environment changes, external pushes, physical iPhone or hosted scheduler runs were performed. Deployment and real delivery remain unverified. No Phase 12 work.
+
+## Phase 12 - 2026-12-18 - Release audit and handoff
+
+**1.0.0 release candidate, on hold.** See the [release report](docs/RELEASE_REPORT.md) for the Phase 00-11 acceptance review, security findings and outstanding checks. The starting main checkout included earlier uncommitted phase work. It was retained. No deployment, push, release tag, scheduler installation, production access or account change was performed.
+
+- Preserved the owner's explicit public planner choice. Anyone reaching the app can read and change the workspace. No Google login or active OAuth callback exists. Recorded conditional future redirects. Private use needs a separate tested access boundary.
+- Added a fresh owner-authenticated POST export in full Settings, using only an independently generated SHA-256 verifier on the server. Canonical arrays include archives and drafts and omit credentials, transport records and mutation IDs. Verified denial, rotation, same-workbook fixture recovery and rejection of a copy with a different ID.
+- Production database setup now previews by default and requires explicit application. Interrupted or incomplete populated workbooks require review. Added deployment ignores, stronger form and worker directives, draft dismissal confirmation, stable academic retry identifiers, calendar gestures, filter reset, empty progress and visible exam fixes.
+- Prepared [deployment](docs/DEPLOYMENT_GUIDE.md), [device acceptance](docs/IPHONE_ACCEPTANCE_TEST.md), [handoff and backup](docs/OWNER_HANDOFF.md), [changelog](CHANGELOG.md) and updated related contracts. Version numbers in the manifest and lockfile now agree.
+
+### Executed locally
+
+Verified package.json and npm prefix before scripts on Node 24.14.0 and npm 11.1.0.
+
+| Command or check | Result |
+| --- | --- |
+| `npm.cmd audit --registry=https://registry.npmjs.org` | 0 advisories reported. |
+| `npm.cmd ls --depth=0` and `npm.cmd ci --dry-run --ignore-scripts --no-audit --no-fund --offline` | Lock dry run passed. Three extraneous installed packages recorded in release report. No fresh installation claimed. |
+| `npm.cmd run lint` and `npm.cmd run typecheck` | Passed. |
+| `npm.cmd run test` | 101 passed across 15 unit and integration files. Warm synthetic 30-load p95 83 ms with 1,000 tasks, 500 sessions and two repository read calls per load. Live latency excluded. |
+| `npm.cmd run build` | Passed. |
+| `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2 --reporter=dot` | 102 passed in Chromium and WebKit in 3.3 minutes. |
+| Development Google service account | A read-only check via `node --conditions=react-server --env-file=.env.local --input-type=module` required the development stage, disabled create, append and update, verified the expected title, loaded 14 managed worksheets and checked v5 schema, rows and singleton counts. Passed. No live writes. |
+| `git -c core.safecrlf=false diff --check`, relative Markdown links, targeted credential checks | Passed. Scanned 184 repository files for inventory and local links, 151 changed or new files for local secrets and 24 generated client chunks for server credential names or configured values. No broken local file targets. |
+
+### Required owner follow-up
+
+Follow the deployment guide from a trusted clean checkout. Generate a private export key with `npm.cmd run export:key` and configure only BLOOM_EXPORT_KEY_HASH. Do not share real keys here. Complete an approved isolated live write and restore rehearsal, verify the actual hosted access policy, credential rotation and push delivery, then record real device results and CI for the exact release revision. Production initialization, third-party deployment, live scheduling, ownership transfer and physical iPhone checks remain unexecuted. No production-ready sign-off. Phase 12 ends here.

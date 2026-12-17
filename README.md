@@ -2,9 +2,9 @@
 
 *A little space to grow.*
 
-A private, iPhone-first academic planner for Trixiey (Gom), a BS Psychology student. Bloom will bring her timetable, assignments, focus sessions and a little garden together in a Safari-installable web app.
+An iPhone-first academic planner for Trixiey (Gom), a BS Psychology student. Bloom brings her timetable, assignments, focus sessions and a little garden together in an installable web app.
 
-**Phase 04 - Private invitations and Sheets.** Open a one-time link on your own device and choose Open Bloom. The browser remembers access for 90 days. All private pages and the workspace API verify the device cookie. Sample data is confined to tests.
+**Direct access.** Open the regular Bloom URL to go straight to Home. Anyone who can reach the site can read the profile, academic history and released letters, and change the planner. There is no sign-in, invitation or device restriction. Only put information here that you are comfortable sharing publicly.
 
 ## Run locally
 
@@ -16,9 +16,43 @@ npx playwright install chromium webkit
 npm run dev
 ```
 
-Follow [private setup](docs/GOOGLE_SETUP.md) for the development workbook, service account and device secret. Run npm run db:init -- development and npm run invite. Open the link from the new ignored .private/invite-*.txt file while the local server is running. Keep the link private. Stop the server with Ctrl+C.
+Follow [private setup](docs/GOOGLE_SETUP.md) for the development workbook, service account and server write secret. For a fresh workbook run npm run db:init -- development. For Phase 04 through 08 workbooks follow the [v5 migration](docs/DATABASE_SCHEMA.md) first. Open the configured APP_ORIGIN in your browser. Stop the server with Ctrl+C.
 
 Edit `config/personalization.ts` for the server-only defaults. The shell uses the app name, tagline, nickname and timezone. The GitHub repository is public by owner choice, so the supplied recipient details are visible in source. Never add secrets, letters, schedules or account information. Imports use `@/*` for src and `@config/*` for config.
+
+## 1.0.0 release candidate
+
+**Release on hold.** See the [release report](docs/RELEASE_REPORT.md), [changelog](CHANGELOG.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md), [physical iPhone tests](docs/IPHONE_ACCEPTANCE_TEST.md) and [owner handoff and recovery](docs/OWNER_HANDOFF.md).
+
+The full Settings page offers Export planner data. Run `npm run export:key` locally as the owner. Keep the generated key private and configure only BLOOM_EXPORT_KEY_HASH. Each export requires re-entry and includes archived records and unreleased drafts. Keep a separate protected workbook backup.
+
+## Optional device alerts
+
+See [notification setup](docs/NOTIFICATIONS_SETUP.md) for `npm run push:keys`, Vercel Cron, optional Apps Script and real device testing. The planner opens directly. Only device alerts require a separate notification access key. Push stays off until explicitly enabled.
+
+## Install on iPhone
+
+See [installation, recovery and device checks](docs/IPHONE.md). Use the production build on HTTPS. Open Bloom in Safari, finish and sync any active session, then choose Share, Add to Home Screen, Open as Web App and Add. Launch the icon online. Settings includes guidance. Safari and the installed app keep separate local timers.
+
+Development mode skips worker registration. To preview locally on loopback stop the dev server, run npm run build and npm run start, then visit the configured origin. The worker waits for existing windows to close before upgrading. Only a neutral countdown and public recovery files are available on a cold offline start.
+
+## Letters and personalization
+
+On a fresh workbook the profile comes from the server defaults. Open Settings from the gear, then choose Settings for the preferred display name, degree, nickname for greetings, greeting style, sunflower mascot and decorative motion. About Bloom shows the name and degree. The welcome tour on Home is optional. Skip or finish it once, then use Explore Bloom in Settings to revisit it.
+
+**Released messages are readable by anyone with access to the site.** Use only shareable content. Replace the [sample messages](seeds/messages.example.json) with your own letters in a private copy before deployment. The example contains fictional placeholders. Never edit it with personal content. No messages are inserted automatically. See the [private import steps](docs/GOOGLE_SETUP.md#private-letters).
+
+## Focus and recovery
+
+Start Focus in the shared planner. Set 1–180 minutes per phase and 1–12 focus rounds per long break. Changes apply to future starts. A completed round waits for your next tap. A reset keeps active study time as a partial session. Only a full focus earns a flower.
+
+An open planner can finish a timer offline. Reconnect and check Session history for sync status before clearing local data. Reopening the planner needs a connection. The offline page can display remaining time until the next online launch reconciles the timer. Timers are shared across tabs in the same browser profile. Independent devices and separate browser profiles have separate timers. Avoid starting overlapping sessions. Sound needs user interaction and may be silent when iOS suspends the app.
+
+## My Little Garden
+
+Open Garden or follow the study summary from Home. One full synced focus session plants one flower. Use the plot arrows and flower journal to revisit past blooms. Select a day in the seven-day chart to compare it with the reporting week, then switch the subject breakdown between day and week. Weeks are Monday through Sunday in the workspace timezone, Asia/Manila by default. The calendar week-start option only changes the planner views.
+
+Garden derives its counts directly from tasks and sessions.
 
 ## Verify and preview
 
@@ -42,6 +76,7 @@ Node 24.14.0, npm 11.1.0 for local scripts and npm 11.21.3 for lockfile resoluti
 | Area | Selected packages |
 | --- | --- |
 | Runtime | Next.js 16.5.1, React and React DOM 19.3.1, server-only 0.0.1, Zod 4.6.7 |
+| Web Push | web-push 4.0.0, @types/web-push 3.6.4 |
 | Sheets access | google-auth-library 11.4.0 |
 | Styling | Tailwind CSS and its PostCSS plugin 4.3.5, PostCSS 8.5.35, lucide-react 1.91.0, Fontsource Variable Nunito and Playfair Display 5.3.1 |
 | Static checks | TypeScript 5.9.3, ESLint 10.17.0, @next/eslint-plugin-next 16.5.1, typescript-eslint 8.75.0 |
@@ -64,4 +99,4 @@ Node 24.14.0, npm 11.1.0 for local scripts and npm 11.21.3 for lockfile resoluti
 | Who can access data? | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) |
 | How will setup and handover work? | [Deployment guide](docs/DEPLOYMENT_GUIDE.md) |
 
-Deployment and live Google verification are pending. Await a separate request before starting another phase.
+Production deployment requires owner authorization and completion of the release checks.

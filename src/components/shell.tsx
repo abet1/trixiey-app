@@ -6,7 +6,7 @@ import { Bell, CalendarDays, CircleCheckBig, Flower2, House, Settings, Timer } f
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { RemoteRepository } from "@/client/repository";
 import { WorkspaceProvider } from "@/client/workspace";
-import { SettingsBody, NotificationsBody, SignOutButton } from "./preferences";
+import { SettingsBody, NotificationsBody, ClearTimerButton } from "./preferences";
 import { BottomSheet, ErrorState, IconButton, Skeleton, Toast } from "./ui";
 
 const links = [
@@ -34,26 +34,11 @@ export function Shell({ name, zone, children }: {
   }, [attempt]);
 
   useEffect(()=>{
-    const refresh = async () => {
-      if (document.hidden) return;
-      try {
-        const res=await fetch("/api/auth/session",{cache:"no-store"});
-        const session=await res.json();
-        if (!res.ok || !(Date.parse(session.expires)>Date.now())) window.location.replace("/login");
-      } catch { window.location.replace("/login"); }
+    const cleared=(event:StorageEvent)=>{
+      if (event.key==="bloom-clear-timers") window.location.reload();
     };
-    const id=setInterval(refresh,60000);
-    const restored=(event:PageTransitionEvent)=>{if(event.persisted) void refresh();};
-    const signedOut=(event:StorageEvent)=>{if(event.key==="bloom-signout") window.location.replace("/login");};
-    window.addEventListener("storage",signedOut);
-    window.addEventListener("pageshow",restored);
-    document.addEventListener("visibilitychange",refresh);
-    return ()=>{
-      clearInterval(id);
-      window.removeEventListener("storage",signedOut);
-      window.removeEventListener("pageshow",restored);
-      document.removeEventListener("visibilitychange",refresh);
-    };
+    window.addEventListener("storage",cleared);
+    return ()=>window.removeEventListener("storage",cleared);
   },[]);
 
   return <div className="shell" onClickCapture={event => {
@@ -87,7 +72,7 @@ export function Shell({ name, zone, children }: {
     </WorkspaceProvider> : failed ?
       <main id="content" tabIndex={-1}>
         <ErrorState message="Couldn’t load your planner. Check the connection and database setup." retry={() => {setFailed(false);retry(v=>v+1);}}/>
-        <SignOutButton/>
+        <ClearTimerButton/>
       </main> : <Skeleton/>}
     <nav aria-label="Main" className="dock">
       {links.map(([href, label, Icon]) =>

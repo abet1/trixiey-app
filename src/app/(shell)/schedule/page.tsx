@@ -1,7 +1,5 @@
-import { requirePlanner } from "@/server/auth/session";
 import { Academics } from "@/components/academics";
 
-export default async function Page() {
-  await requirePlanner();
+export default function Page() {
   return <Academics kind="schedules"/>;
 }

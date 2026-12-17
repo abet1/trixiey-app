@@ -1,0 +1,42 @@
+[
+  {
+    "key": "pause",
+    "kind": "daily",
+    "title": "A little pause",
+    "body": "Before the next page, let your shoulders drop. There’s time for a breath.",
+    "showOn": null,
+    "enabled": true
+  },
+  {
+    "key": "curiosity",
+    "kind": "daily",
+    "title": "Stay curious",
+    "body": "Write down one question you want to explore. You can come back to it whenever you like.",
+    "showOn": null,
+    "enabled": true
+  },
+  {
+    "key": "new-year-note",
+    "kind": "dated",
+    "title": "A fresh page",
+    "body": "Happy new year. You can take it one day at a time.",
+    "showOn": "2030-01-01",
+    "enabled": true
+  },
+  {
+    "key": "special",
+    "kind": "letter",
+    "title": "On a new beginning",
+    "body": "Starting something new can feel like a lot.\n\nGive yourself room to learn as you go. A small first step is enough for today.",
+    "showOn": "2030-01-01",
+    "enabled": true
+  },
+  {
+    "key": "permanent",
+    "kind": "dedication",
+    "title": "Made for You",
+    "body": "Here’s a quiet corner for your plans, your questions, and the days you want to rest.\n\nCome back whenever you like.",
+    "showOn": null,
+    "enabled": true
+  }
+]

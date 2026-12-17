@@ -52,11 +52,17 @@ export function ProgressBar({ label, value, max }: { label: string; value: numbe
   return <progress className="block h-2 w-full" aria-label={label} value={value} max={max}/>;
 }
 
-type OverlayProps = { title: string; onClose: () => void; children: ReactNode };
+type OverlayProps = { protectDraft?:boolean; title: string; onClose: () => void; children: ReactNode };
 
-export function Dialog({ title, onClose, children, sheet = false }: OverlayProps & { sheet?: boolean }) {
+export function Dialog({ protectDraft, title, onClose, children, sheet = false }: OverlayProps & { sheet?: boolean }) {
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
+  const changed=useRef(false);
+  const [discard,ask]=useState(false);
+  function dismiss() {
+    if(protectDraft && changed.current) ask(true);
+    else onClose();
+  }
   useLayoutEffect(() => {
     const dialog = ref.current!;
     const opener = document.activeElement;
@@ -67,14 +73,22 @@ export function Dialog({ title, onClose, children, sheet = false }: OverlayProps
     };
   }, []);
   return <dialog ref={ref} aria-labelledby={id} className={sheet ? "sheet" : ""}
-    onCancel={event => { event.preventDefault(); onClose(); }}
-    onClick={event => { if (event.target === ref.current) onClose(); }}>
+    onChangeCapture={()=>{changed.current=true;}}
+    onClickCapture={event=>{
+      if(event.target instanceof Element && event.target.closest("[data-edits]")) changed.current=true;
+    }}
+    onCancel={event => { event.stopPropagation(); event.preventDefault(); dismiss(); }}
+    onClick={event => { if (event.target === ref.current) dismiss(); }}>
     <div className="dialog-body">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="section-title" id={id}>{title}</h2>
-        <IconButton label="Close" onClick={onClose}><X/></IconButton>
+        <IconButton label="Close" onClick={dismiss}><X/></IconButton>
       </div>
       {children}
+      {discard && <ConfirmationDialog title="Discard unsaved changes?" confirmLabel="Discard changes"
+        onClose={()=>ask(false)} onConfirm={()=>{ask(false);onClose();}}>
+        <p>Cancel to keep editing.</p>
+      </ConfirmationDialog>}
     </div>
   </dialog>;
 }
@@ -95,14 +109,19 @@ export function ConfirmationDialog({ onConfirm, confirmLabel, ...props }: Overla
   </Dialog>;
 }
 
-export function Tabs({ label, items }: { label: string; items: { label: string; panel: ReactNode }[] }) {
-  const [current, setCurrent] = useState(0);
+export function Tabs({ label, items, lazy=false, selectedIndex, onSelect }: { selectedIndex?:number; onSelect?:(index:number)=>void; lazy?:boolean; label: string; items: { label: string; panel: ReactNode }[] }) {
+  const [internal, setCurrent] = useState(0);
+  const current=selectedIndex??internal;
+  function choose(index:number) {
+    if (onSelect) onSelect(index);
+    else setCurrent(index);
+  }
   const id = useId();
   return <>
     <div role="tablist" aria-label={label} className="tabs">
       {items.map((item, i) => <button key={item.label} type="button" role="tab"
         id={id + "-tab" + i} aria-selected={current === i} aria-controls={id + "-panel" + i}
-        tabIndex={current === i ? 0 : -1} onClick={() => setCurrent(i)}
+        tabIndex={current === i ? 0 : -1} onClick={() => choose(i)}
         onKeyDown={event => {
           const count = items.length;
           const index = new Map([
@@ -111,12 +130,12 @@ export function Tabs({ label, items }: { label: string; items: { label: string; 
           ]).get(event.key);
           if (index === undefined) return;
           event.preventDefault();
-          setCurrent(index);
+          choose(index);
           document.getElementById(id + "-tab" + index)?.focus();
         }}>{item.label}</button>)}
     </div>
     {items.map((item, i) => <div key={item.label} id={id + "-panel" + i} role="tabpanel"
-      aria-labelledby={id + "-tab" + i} hidden={i !== current} tabIndex={0}>{item.panel}</div>)}
+      aria-labelledby={id + "-tab" + i} hidden={i !== current} tabIndex={0}>{(!lazy || i===current) && item.panel}</div>)}
   </>;
 }
 

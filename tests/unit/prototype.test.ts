@@ -26,9 +26,12 @@ it("projects the same records into classes, tasks and activity",async()=>{
   expect(dayPlan(repo.snapshot(),today).tasks).toHaveLength(2);
 });
 
-it("isolates each prototype instance and protects linked subjects",async()=>{
+it("isolates each prototype instance and keeps history after archiving",async()=>{
   const repo = await demo();
-  await expect(repo.archive("subjects",repo.snapshot().subjects[0])).rejects.toThrow();
+  const course=repo.snapshot().subjects[0];
+  await repo.archive("subjects",course);
+  expect(repo.snapshot().sessions.some(s=>s.subjectId===course.id)).toBe(true);
+  expect(repo.snapshot().schedules.some(s=>s.subjectId===course.id)).toBe(false);
   await repo.archive("events",repo.snapshot().events[0]);
   expect(await repo.list("events")).toHaveLength(1);
   expect(await (await demo()).list("events")).toHaveLength(2);
@@ -36,7 +39,8 @@ it("isolates each prototype instance and protects linked subjects",async()=>{
 
 it("counts focus completions but not breaks",async()=>{
   const repo = await demo();
-  const session = {subjectId:null,activeMs:60000,endedAt:now.toISOString()};
+  const session = {taskId:null,cycleIndex:1,plannedSeconds:60,outcome:"completed" as const,
+    segments:[[new Date(+now-60000).toISOString(),now.toISOString()] as [string,string]],subjectId:null,activeMs:60000,endedAt:now.toISOString()};
   await repo.save("sessions",{...session,phase:"short"});
   expect(activity(repo.snapshot(),today,zone).count).toBe(5);
   await repo.save("sessions",{...session,phase:"focus"});

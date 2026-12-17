@@ -1,64 +1,40 @@
 "use client";
 
-import { useState } from "react";
-import { Flower, Mascot } from "@/components/flowers";
-import { Card, Dialog } from "@/components/ui";
-import { useWorkspace } from "@/client/workspace";
-import { activity } from "@/domain/planner";
-import { Check } from "lucide-react";
-
-const flowers = [
-  ["Daisy", "A fresh start", "bg-vanilla"],
-  ["Sunflower", "A little sunshine", "bg-peach"],
-  ["Tulip", "A moment of kindness", "bg-petal"],
-  ["Chamomile", "A well-earned rest", "bg-lavender"],
-  ["Wildflower", "Room to grow", "bg-sage"],
-] as const;
+import {useMemo,useState,useSyncExternalStore} from "react";
+import Link from "next/link";
+import {useWorkspace} from "@/client/workspace";
+import {activity,studyDuration} from "@/domain/study";
+import {GardenPlot} from "@/components/garden-plot";
+import {Achievements} from "@/components/achievements";
+import {StudyInsights} from "@/components/study-insights";
 
 export default function Garden() {
-  const { settings:{nickname},data,today,zone } = useWorkspace();
-  const {count,weekMin,done,todayMin} = activity(data,today,zone);
-  const stages = [1,30,3,7,14];
-  const blooms = data.sessions.filter(s=>s.phase==="focus").sort((a,b)=>a.endedAt.localeCompare(b.endedAt));
-  const next = Math.min(...stages.filter(n=>n>count));
-  const [picked, pick] = useState<typeof flowers[number]>();
+  const {data,today,zone,focus}=useWorkspace();
+  const {book:{pending}}=useSyncExternalStore(focus.subscribe,focus.snapshot,focus.snapshot);
+  const [chosen,choose]=useState<number>();
+  const selected=chosen??today;
+  const report=useMemo(()=>activity(data,selected,zone),[data,selected,zone]);
+  const {flowers,count,lifetime}=report;
+  const next=report.badges.slice(0,3).find(b=>!b.earned);
   return <>
-    <h1>My little garden</h1>
-    <Card className="bg-vanilla">
-      <div className="flex items-center justify-center gap-4">
-        <Mascot className="w-20 shrink-0"/>
-        <div><h2 className="section-title">Take your time, {nickname}.</h2>
-          <p className="mt-2">{count} flowers from {count} focus sessions.</p></div>
-      </div>
-      <div className="flower-bed" aria-hidden="true">
-        {blooms.slice(-10).map((s,i)=>{
-          const ordinal = Math.max(0,count-10)+i+1;
-          const unlocked = Math.max(...stages.filter(n=>n<=ordinal));
-          return <Flower key={s.id} species={flowers[stages.indexOf(unlocked)][0]} className="max-w-14 min-w-0"/>;
-        })}
-      </div>
-    </Card>
-    <section>
-      <h2 className="section-title mb-3">Your week</h2>
-      <div className="daily-summary">
-        <span><strong>{weekMin} min</strong> of focus</span>
-        <span><strong>{done}</strong> {done===1?"task":"tasks"} completed</span>
-      </div>
-      <p className="meta mt-3">{todayMin} minutes today. Every little bit helps.</p>
+    <header>
+      <h1>My Little Garden</h1>
+      <p className="mt-1">{count===1?"1 flower from 1 focus session.":count+" flowers from "+count+" focus sessions."}</p>
+    </header>
+    <div>
+      <GardenPlot flowers={flowers}/>
+      {count>0 && next && <p className="meta mt-3 text-center">{next.goal-count} more {next.goal-count===1?"session":"sessions"} to unlock {next.name.toLowerCase()}.</p>}
+    </div>
+    {!!pending.length && <Link href="/focus" className="text-meta font-bold underline">
+      {pending.length} pending sync · Check session history
+    </Link>}
+    <section aria-label="All-time totals" className="garden-lifetime">
+      <span><strong>{studyDuration(lifetime.activeMs)}</strong> studied</span>
+      <span><strong>{lifetime.tasks}</strong> {lifetime.tasks===1?"task":"tasks"} done</span>
+      <span><strong>{lifetime.sessions}</strong> full {lifetime.sessions===1?"session":"sessions"}</span>
     </section>
-    <section>
-      <h2 className="section-title">Achievements</h2>
-      <p className="meta mt-2 mb-4">{Number.isFinite(next) ? (next-count)+" more "+(next-count===1?"session":"sessions")+" to unlock "+flowers[stages.indexOf(next)][0]+".":"Every flower unlocked!"}</p>
-      <div className="flower-grid">
-        {flowers.map((entry,i) => <button aria-label={entry[0]} className={entry[2]} key={entry[0]} onClick={() => pick(entry)} aria-haspopup="dialog">
-          <Flower className="w-16" species={entry[0]}/>{entry[0]}
-          <span className="text-meta">{count>=stages[i]?<><Check className="inline" size={16}/> Unlocked</>:stages[i]+" sessions"}</span>
-        </button>)}
-      </div>
-    </section>
-    {picked && <Dialog title={picked[0]} onClose={() => pick(undefined)}>
-      <Card className={picked[2]}><Flower className="mx-auto w-36" species={picked[0]}/></Card>
-      <p className="mt-4 text-center font-bold">{picked[1]}</p>
-    </Dialog>}
+    <StudyInsights report={report} select={value=>choose(value===today?undefined:value)}/>
+    <Achievements badges={report.badges}/>
+    <p className="text-center font-bold text-success">Your flowers stay, even on the days you rest.</p>
   </>;
 }

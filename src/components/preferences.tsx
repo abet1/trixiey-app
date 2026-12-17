@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { BookOpen, CalendarRange, CalendarClock, Mail, Info, ChevronRight, Bell, Settings } from "lucide-react";
 import { useWorkspace } from "@/client/workspace";
-import { Button, Checkbox, EmptyState, Input, Select } from "./ui";
+import {clearTimers} from "@/client/timer-storage";
+import { ConfirmationDialog, Button, EmptyState, Select } from "./ui";
+import {InstallationGuide} from "./app-runtime";
+import {ExportPlanner} from "./export-planner";
+import {ProfileForm} from "./profile-form";
 import { FloralCorner } from "./flowers";
 import { iso, dateText } from "@/domain/planner";
+import {PushSettings} from "./push-settings";
 import { offset } from "@/domain/days";
 
 const pages = [
@@ -15,29 +20,35 @@ const pages = [
   ["/notifications","Notifications",Bell],["/settings","Settings",Settings],["/about","About Bloom",Info],
 ] as const;
 
-export function SignOutButton() {
-  const [failed,setFailed]=useState(false);
-  return <><Button variant="quiet" onClick={async()=>{
-      const response=await fetch("/api/auth/session",{method:"DELETE"}).catch(()=>null);
-      if (!response?.ok) return setFailed(true);
-      try {localStorage.setItem("bloom-signout",String(Date.now()));} finally {window.location.replace("/login");}
-    }}>Forget this browser</Button>
-    {failed && <p role="alert">Couldn’t forget this browser. Check your connection.</p>}</>;
+export function ClearTimerButton() {
+  const [confirm,ask]=useState(false);
+  const [busy,wait]=useState(false);
+  const [error,fail]=useState("");
+  async function forget() {
+    if (busy) return;
+    wait(true);
+    try {await clearTimers();}
+    catch {
+      wait(false);
+      fail("Could not clear the local timer. Check browser storage and try again.");
+      return;
+    }
+    try {localStorage.setItem("bloom-clear-timers",String(Date.now()));}
+    finally {window.location.reload();}
+  }
+  return <><Button variant="quiet" onClick={()=>ask(true)}>Clear local timer data</Button>
+    {confirm && <ConfirmationDialog title="Clear local timer data?" confirmLabel={busy?"Clearing...":"Discard local timer data"}
+      onConfirm={()=>void forget()} onClose={()=>{if (!busy) ask(false);}}>
+      <p>This clears the active timer and all unsynced sessions in this browser. Synced records stay in Bloom.</p>
+      {error && <p role="alert">{error}</p>}
+    </ConfirmationDialog>}</>;
 }
 
 export function SettingsBody({close}: {close?: () => void}) {
   const {settings,zone,preferences} = useWorkspace();
   return <div className="grid gap-4">
-    <p className="meta">Private planner · {zone}</p>
-    <SignOutButton/>
-    {!close && <form className="stack" onSubmit={e => {
-      e.preventDefault();
-      const nickname = String(new FormData(e.currentTarget).get("nickname")).trim();
-      if (nickname) preferences({nickname});
-    }}>
-      <Input label="Nickname" name="nickname" required pattern=".*[^ ].*" maxLength={24} defaultValue={settings.nickname}/>
-      <Button type="submit">Update nickname</Button>
-    </form>}
+    <p className="meta">Shared planner · {zone}</p>
+    {!close && <ProfileForm/>}
     <Select label="Start the week on" value={settings.sunday ? "Sunday":"Monday"}
       onChange={e => preferences({sunday:e.target.value === "Sunday"})}>
       <option>Monday</option><option>Sunday</option>
@@ -48,30 +59,20 @@ export function SettingsBody({close}: {close?: () => void}) {
           <Icon size={20} aria-hidden/>{name}<ChevronRight className="ml-auto" size={18} aria-hidden/>
         </Link>)}
     </div>
+    <InstallationGuide/>
+    {!close && <ExportPlanner/>}
+    <ClearTimerButton/>
   </div>;
 }
 
 export function NotificationsBody() {
-  const {settings,preferences,data,today,clock} = useWorkspace();
-  const [preview,setPreview] = useState("");
-  const {quietStart,quietEnd,deadlineEnabled,dailyEnabled} = settings;
-  const quiet = quietStart < quietEnd ? clock >= quietStart && clock < quietEnd : clock >= quietStart || clock < quietEnd;
+  const {data,today} = useWorkspace();
   const due = data.tasks.filter(t => t.dueDate && !t.completedAt && t.dueDate >= iso(today) && t.dueDate <= iso(offset(today,1)));
   return <div className="stack">
-    <p className="meta">Preview only. No device alerts are sent.</p>
-    {deadlineEnabled && due.length ? <div>
+    {due.length ? <div>
       <h2 className="section-title">Due soon</h2>
       {due.map(t => <p className="row py-2" key={t.id}>{t.title}<span className="meta">{dateText(t.dueDate!)} {t.dueTime}</span></p>)}
     </div> : <EmptyState art={<FloralCorner className="w-16"/>} title="All caught up">No deadline reminders.</EmptyState>}
-    {dailyEnabled && <p className="soft">Your daily reminder · Take a moment to plan your day.</p>}
-    <Checkbox label="Daily reminder" checked={dailyEnabled} onChange={() => preferences({dailyEnabled:!dailyEnabled})}/>
-    <Checkbox label="Deadline reminders" checked={deadlineEnabled} onChange={() => preferences({deadlineEnabled:!deadlineEnabled})}/>
-    <div className="pair">
-      <Input label="Quiet from" type="time" value={quietStart} onChange={e => e.target.value && preferences({quietStart:e.target.value})}/>
-      <Input label="Until" type="time" value={quietEnd} onChange={e => e.target.value && preferences({quietEnd:e.target.value})}/>
-    </div>
-    {quietStart === quietEnd && <p role="alert" className="text-error">Choose different times.</p>}
-    <Button disabled={quietStart===quietEnd} onClick={() => setPreview(quiet ? "Quiet hours · alert paused" : "Bloom · Time for a study break")}>Test reminder</Button>
-    <p role="status">{preview}</p>
+    <PushSettings/>
   </div>;
 }

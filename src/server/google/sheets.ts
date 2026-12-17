@@ -46,7 +46,7 @@ export async function requestJson(url:string,token:()=>Promise<string>,body?:unk
   throw new StoreError(503,"TEMPORARY");
 }
 
-export function sheets(env:NodeJS.ProcessEnv):Sheets & {claimInvite(id:string):Promise<void>} {
+export function sheets(env:NodeJS.ProcessEnv):Sheets {
   const result=config.safeParse(env);
   check(result.success,"STORAGE_UNAVAILABLE");
   const {BLOOM_ENV:stage,BLOOM_SPREADSHEET_ID:book,GOOGLE_SERVICE_ACCOUNT_EMAIL:email,GOOGLE_PRIVATE_KEY:key}=result.data;
@@ -60,23 +60,6 @@ export function sheets(env:NodeJS.ProcessEnv):Sheets & {claimInvite(id:string):P
   },body);
   return {
     book,
-    async claimInvite(id) {
-      check(z.uuidv4().safeParse(id).success);
-      const metadata=z.object({
-        properties:z.object({title:z.string()}),
-        sheets:z.array(z.object({properties:z.object({title:z.string(),sheetId:z.int()})})),
-      }).parse(await call("?fields=properties(title),sheets(properties(title,sheetId))"));
-      check(metadata.properties.title===(stage==="production"?"Bloom_Database":"Bloom_Database_Dev"),"ENVIRONMENT_MISMATCH");
-      const sheetId=metadata.sheets.find(s=>s.properties.title==="SchemaMeta")?.properties.sheetId;
-      check(sheetId!==undefined,"INITIALIZE_DATABASE");
-      // Sheets rejects an existing namedRangeId even across simultaneous requests.
-      // The range only labels a header. No secret or academic cell is written.
-      const marker="BloomInvite_"+id.replaceAll("-","");
-      await call(":batchUpdate",{requests:[{addNamedRange:{namedRange:{
-        namedRangeId:marker,name:marker,
-        range:{sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:1},
-      }}}]});
-    },
     async titles() {
       const result=properties.safeParse(await call("?fields=properties(title),sheets(properties(title))"));
       check(result.success,"INVALID_METADATA");

@@ -2,46 +2,67 @@ import "server-only";
 import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
 import type { Sheets } from "../google/sheets";
-import { check,day,encodeRow,id,instant,intervals,schema,time,title,type Cell,type Tab } from "./schema";
-import { names,rows,validateRelations,type Planner } from "./planner";
+import { check,day,encodeRow,id,instant,intervals,logicalId,schema,time,title,StoreError,type Cell,type Tab } from "./schema";
+import { names,project,rows,validateRelations,type Planner } from "./planner";
+import {conflict,weekday,type Meeting} from "@/domain/recurrence";
 import { load } from "./workbook";
 
 const plain=z.string().trim().max(160);
 const note=z.string().trim().max(4000);
 const nullableId=id.nullable();
 const base={id};
+const academic={id,confirmOverlap:z.boolean().optional()};
 const sub=z.strictObject({id,title,completed:z.boolean()});
 const commands=z.discriminatedUnion("key",[
   z.strictObject({...base,key:z.literal("tasks"),fields:z.strictObject({
     title,subjectId:nullableId,dueDate:day.nullable(),dueTime:time.nullable(),priority:schema.Tasks.shape.priority,
     notes:note,completed:z.boolean(),subtasks:z.array(sub).max(100),
   })}),
-  z.strictObject({...base,key:z.literal("subjects"),fields:z.strictObject({
-    semesterId:id,name:title,code:plain,room:plain,professor:plain,color:schema.Subjects.shape.color,
+  z.strictObject({...academic,key:z.literal("subjects"),fields:z.strictObject({
+    semesterId:id,name:title,code:plain,room:plain,professor:plain,color:schema.Subjects.shape.color,notes:note,
   })}),
-  z.strictObject({...base,key:z.literal("semesters"),fields:z.strictObject({name:title,startDate:day,endDate:day})}),
-  z.strictObject({...base,key:z.literal("schedules"),fields:z.strictObject({
-    subjectId:id,room:plain,weekday:schema.Schedules.shape.weekday,startTime:time,endTime:time,
+  z.strictObject({...academic,key:z.literal("semesters"),fields:z.strictObject({name:title,startDate:day,endDate:day})}),
+  z.strictObject({...academic,key:z.literal("schedules"),fields:z.strictObject({
+    subjectId:id,room:plain,weekday:schema.Schedules.shape.weekday,startTime:time,endTime:time,classType:title,notes:note,
+  })}),
+  z.strictObject({...academic,key:z.literal("exceptions"),fields:z.strictObject({
+    scheduleId:id,originalDate:day,action:schema.ScheduleExceptions.shape.action,
+    newDate:day.nullable(),startTime:time.nullable(),endTime:time.nullable(),room:title.nullable(),
   })}),
   z.strictObject({...base,key:z.literal("events"),fields:z.strictObject({
     title,kind:schema.Events.shape.kind,subjectId:nullableId,startDate:day,endDate:day,
-    startTime:time.nullable(),endTime:time.nullable(),notes:note,
+    startTime:time.nullable(),endTime:time.nullable(),notes:note,allDay:z.boolean(),color:schema.Events.shape.color.unwrap(),
   })}),
   z.strictObject({...base,key:z.literal("settings"),fields:z.strictObject({
+    displayName:title,program:plain,greeting:schema.Settings.shape.greeting.unwrap(),
+    showMascot:z.boolean(),decorativeMotion:z.boolean(),welcomeDone:z.boolean(),
     nickname:title,activeSemesterId:nullableId,sunday:z.boolean(),focus:z.int(),short:z.int(),long:z.int(),cycleLength:z.int(),
     dailyEnabled:z.boolean(),deadlineEnabled:z.boolean(),quietStart:time,quietEnd:time,
   })}),
   z.strictObject({...base,key:z.literal("sessions"),fields:z.strictObject({
-    phase:schema.FocusSessions.shape.phase,subjectId:nullableId,endedAt:instant,activeMs:z.int().positive(),segments:intervals,
+    taskId:nullableId,plannedSeconds:z.int().min(60).max(10800).multipleOf(60),cycleIndex:z.int().min(1).max(12),
+    outcome:schema.FocusSessions.shape.outcome,phase:schema.FocusSessions.shape.phase,subjectId:nullableId,endedAt:instant,activeMs:z.int().positive(),segments:intervals,
   })}),
 ]);
 export const mutation=z.union([commands,z.strictObject({...base,key:z.enum(["tasks","events","subjects","schedules","semesters"]),archive:z.literal(true)})]);
 type Command=z.infer<typeof mutation>;
 type Change={tab:keyof Planner; id:string; positions:number[]; cells:Cell[]};
 
+export class OverlapError extends StoreError {
+  conflict;
+  constructor(meeting:Meeting) {
+    super(409,"OVERLAP");
+    const {subjectId,date,startTime,endTime}=meeting;
+    this.conflict={subjectId,date,startTime,endTime};
+  }
+}
+
 export async function persist(client:Sheets,db:Planner,cmd:Command,expected:number|null,mutationId:string) {
   const tab=names[cmd.key];
-  const current=db[tab].get(cmd.id)?.row;
+  const recordId=cmd.key==="exceptions"
+    ?logicalId(client.book,"ScheduleExceptions",cmd.fields.scheduleId,cmd.fields.originalDate):cmd.id;
+  if (expected!==null) check(recordId===cmd.id,"INVALID_REFERENCE",409);
+  const current=db[tab].get(recordId)?.row;
   if (expected!==null) check(current,"NOT_FOUND",404);
   if (current && current.lastMutationId!==mutationId) {
     check(expected!==null,"CONFLICT",409);
@@ -50,7 +71,10 @@ export async function persist(client:Sheets,db:Planner,cmd:Command,expected:numb
   }
   if (cmd.key==="sessions") check(expected===null,"IMMUTABLE",409);
   if (cmd.key==="settings") check(current && expected!==null,"STALE",412);
-  const now=current?.lastMutationId===mutationId?current.updatedAt:new Date().toISOString();
+  // An interrupted edit may have appended new steps before its batched parent update.
+  const priorStep=cmd.key==="tasks" && !("archive" in cmd)
+    ?rows(db.Subtasks).find(step=>step.taskId===cmd.id && step.lastMutationId===mutationId):undefined;
+  const now=current?.lastMutationId===mutationId?current.updatedAt:priorStep?.updatedAt??new Date().toISOString();
   const changes:Change[]=[];
   function stage(key:keyof Planner,uuid:string,fields:Record<string,unknown>) {
     const located=db[key].get(uuid);
@@ -71,16 +95,17 @@ export async function persist(client:Sheets,db:Planner,cmd:Command,expected:numb
   }
   if ("archive" in cmd) {
     check(current && expected!==null,"NOT_FOUND",404);
-    if (cmd.key==="semesters") check(!rows(db.Subjects).some(s=>!s.archivedAt && s.semesterId===cmd.id) &&
-      rows(db.Settings)[0].activeSemesterId!==cmd.id,"IN_USE",409);
-    if (cmd.key==="subjects") check(![...rows(db.Tasks),...rows(db.Schedules),...rows(db.Events)]
-      .some(s=>!s.archivedAt && s.subjectId===cmd.id) && !rows(db.FocusSessions).some(s=>s.subjectId===cmd.id),"IN_USE",409);
+    const settings=rows(db.Settings)[0];
+    if (cmd.key==="semesters" && settings.activeSemesterId===cmd.id)
+      stage("Settings",settings.id,{activeSemesterId:null});
     stage(tab,cmd.id,{archivedAt:now});
   } else {
     const f=cmd.fields;
     if ("subjectId" in f && f.subjectId) {
       const s=db.Subjects.get(f.subjectId)?.row;
-      check(s && !s.archivedAt && !db.Semesters.get(s.semesterId)?.row.archivedAt,"INVALID_SUBJECT",409);
+      const historical=cmd.key==="sessions" || (cmd.key==="tasks" || cmd.key==="events") && current &&
+        "subjectId" in current && current.subjectId===f.subjectId;
+      check(s && (historical || (!s.archivedAt && db.Semesters.get(s.semesterId)?.row.archivedAt===null)),"INVALID_SUBJECT",409);
     }
     const term="semesterId" in f?f.semesterId:"activeSemesterId" in f?f.activeSemesterId:null;
     if (term) check(db.Semesters.get(term)?.row.archivedAt===null,"INVALID_SEMESTER",409);
@@ -105,38 +130,72 @@ export async function persist(client:Sheets,db:Planner,cmd:Command,expected:numb
         break;
       }
       case "settings": {
-        const {nickname,focus,short,long,...rest}=cmd.fields;
+        const {nickname,displayName,program,focus,short,long,...rest}=cmd.fields;
         const profile=rows(db.Profile)[0];
-        if (profile.nickname!==nickname) {
+        if (profile.nickname!==nickname || profile.displayName!==displayName || profile.program!==(program||null)) {
           check(current?.lastMutationId!==mutationId,"CONFLICT",409);
-          stage("Profile",profile.id,{nickname});
+          stage("Profile",profile.id,{nickname,displayName,program:program||null});
         }
-        stage(tab,cmd.id,{...rest,focusMin:focus,shortMin:short,longMin:long});
+        stage(tab,cmd.id,{...rest,welcomeDone:rest.welcomeDone || !!rows(db.Settings)[0].welcomeDone,focusMin:focus,shortMin:short,longMin:long});
         break;
       }
       case "sessions": {
-        const {segments,activeMs}=cmd.fields;
-        const index=rows(db.FocusSessions).filter(s=>s.phase==="focus").length%rows(db.Settings)[0].cycleLength+1;
-        stage(tab,cmd.id,{...cmd.fields,startedAt:segments[0][0],plannedSeconds:activeMs/1000,
-          cycleIndex:db.FocusSessions.get(cmd.id)?.row.cycleIndex??index,outcome:"completed"});
+        const {segments,taskId,subjectId,phase,endedAt,outcome}=cmd.fields;
+        const task=taskId?db.Tasks.get(taskId)?.row:null;
+        check(!taskId || (task && (!subjectId || !task.subjectId || task.subjectId===subjectId)),"INVALID_REFERENCE",409);
+        check(phase==="focus" || (!taskId && !subjectId),"INVALID_INPUT",422);
+        check(outcome!=="completed" || segments.at(-1)?.[1]===endedAt,"INVALID_INPUT",422);
+        stage(tab,cmd.id,{...cmd.fields,startedAt:segments[0][0]});
         break;
       }
       case "subjects": {
         const {code,room,professor}=cmd.fields;
-        stage(tab,cmd.id,{...cmd.fields,code:code||null,room:room||null,professor:professor||null,archivedAt:null});
+        stage(tab,cmd.id,{...cmd.fields,notes:cmd.fields.notes||null,code:code||null,room:room||null,professor:professor||null,archivedAt:null});
         break;
       }
       case "schedules":
-        stage(tab,cmd.id,{validFrom:null,validTo:null,...db.Schedules.get(cmd.id)?.row,...cmd.fields,room:cmd.fields.room||null,archivedAt:null});
+        stage(tab,cmd.id,{validFrom:null,validTo:null,...db.Schedules.get(cmd.id)?.row,...cmd.fields,
+          notes:cmd.fields.notes||null,room:cmd.fields.room||null,archivedAt:null});
         break;
-      case "events":
-        stage(tab,cmd.id,{semesterId:null,...cmd.fields,notes:cmd.fields.notes||null,archivedAt:null});
+      case "exceptions": {
+        const {scheduleId,originalDate,newDate}=cmd.fields;
+        const slot=db.Schedules.get(scheduleId)?.row;
+        check(slot && !slot.archivedAt,"INVALID_REFERENCE",409);
+        const course=db.Subjects.get(slot.subjectId)?.row;
+        check(course && !course.archivedAt,"INVALID_REFERENCE",409);
+        const semester=db.Semesters.get(course.semesterId)?.row;
+        check(semester && !semester.archivedAt && weekday(Date.parse(originalDate))===slot.weekday &&
+          originalDate>=(slot.validFrom??semester.startDate) && originalDate<=(slot.validTo??semester.endDate) &&
+          (!newDate || (newDate>=semester.startDate && newDate<=semester.endDate)),"INVALID_OCCURRENCE",422);
+        check(current || cmd.fields.action!=="restore","NOT_FOUND",404);
+        stage(tab,recordId,cmd.fields);
         break;
+      }
+      case "events": {
+        const {allDay,...event}=cmd.fields;
+        check(allDay ? event.startTime===null && event.endTime===null : event.startTime && event.endTime,"INVALID_INPUT",422);
+        stage(tab,cmd.id,{semesterId:db.Events.get(cmd.id)?.row.semesterId??null,...event,notes:event.notes||null,archivedAt:null});
+        break;
+      }
       case "semesters": stage(tab,cmd.id,{...cmd.fields,archivedAt:null});
     }
   }
   try {validateRelations(db);} catch {check(false,"INVALID_REFERENCE",409);}
   if (!changes.length) return;
+  if (!("archive" in cmd) && !("confirmOverlap" in cmd && cmd.confirmOverlap) &&
+      (cmd.key==="exceptions" || cmd.key==="schedules" || cmd.key==="subjects" || cmd.key==="semesters")) {
+    const view=project(db);
+    const ids=view.schedules.filter(s=>{
+      if (cmd.key==="exceptions") return cmd.fields.action!=="cancel" && s.id===cmd.fields.scheduleId;
+      if (cmd.key==="subjects") return s.subjectId===cmd.id && current && "semesterId" in current &&
+        current.semesterId!==cmd.fields.semesterId;
+      if (cmd.key==="semesters") return view.subjects.some(c=>c.id===s.subjectId && c.semesterId===cmd.id) &&
+        current && "startDate" in current && (current.startDate>cmd.fields.startDate || current.endDate<cmd.fields.endDate);
+      return s.id===cmd.id;
+    }).map(s=>s.id);
+    const clash=conflict(view,new Set(ids),cmd.key==="exceptions"?cmd.fields.originalDate:undefined);
+    if (clash) throw new OverlapError(clash);
+  }
   const affected=[...new Set(changes.map(c=>c.tab))];
   let failure:unknown;
   try {

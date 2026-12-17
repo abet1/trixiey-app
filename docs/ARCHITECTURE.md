@@ -2,7 +2,7 @@
 
 ## Phase 04 application boundary
 
-Every planner page and its layout check the signed browser session on the server. The browser uses RemoteRepository through the existing AcademicRepository contract in src/domain/repository.ts. The workspace route authenticates independently, validates each command and builds a fresh snapshot from server-only repositories. The browser keeps the active snapshot in memory. Reloading fetches the current workbook.
+The planner opens directly for all visitors. The browser uses RemoteRepository with the AcademicRepository contract. The workspace route checks configuration and write proofs, validates commands and builds a fresh snapshot from server-only repositories. All visitors share the same profile. No invitation, session cookie or device check is required.
 
 The service account is independent from device access. The server checks the workbook title and loads planner sheets in one values.batchGet. It joins tasks with subtasks, combines Profile and Settings preferences and projects completed session summaries. Delivery logs and subscription data stay outside the snapshot. A write stages validated changes, appends new records by tab, batches cell edits and reads back affected sheets. See [recovery limits](DATABASE_SCHEMA.md).
 
@@ -12,18 +12,17 @@ Only automated tests import the fictional repository in tests/fixtures. Playwrig
 
     docs/                           planning and living contracts
     src/app/
-      (public)/                     invitation, denied, neutral offline fallback
+      (public)/                     legacy login redirect and public welcome
       (private)/                    home, calendar, tasks, focus, garden
                                     settings, subjects, schedule, semesters
                                     letters, notifications, about, made-for-you
-      api/auth/session/             browser invitation and cookie
       api/v1/                       resource and scheduler route handlers
       manifest.ts                   standalone metadata
     src/components/                 primitives, navigation, illustrations
     src/features/                   forms and interactive views per domain
     src/domain/                     pure dates, recurrence, timer, rewards, Zod schemas
     src/server/
-      auth/                         identity, session and scheduler guards
+      auth/                         workspace configuration and write proof
       services/                     use cases, aggregates, DTO projection
       repositories/                 typed sheet interfaces and implementations
       google/                       credentials, batching and codecs
@@ -39,28 +38,36 @@ Paths are proposals. Route groups do not change URLs. Keep dependencies inward t
 
 ## Request path
 
-Next.js App Router with strict TypeScript and React Server Components for initial private reads. Use client components for forms, views and timers. Tailwind CSS handles tokens and layout, Lucide React provides icons. Each page independently invokes an authorization guard. Each handler authenticates, checks origin for writes, parses Zod input and invokes a service with the authorized principal. Server Components call those same services directly. Only minimal view models cross the boundary. Disable static rendering and shared caching for private content.
+Next.js App Router with strict TypeScript and React Server Components. Client components provide forms, views and timers. Dynamic planner routes load data through the workspace API. Keep data responses out of shared caches.
 
-Use Node runtime for device authorization, Google Sheets API and VAPID signing. Repositories batch by worksheet and range, decode typed records and validate headers. Share reads only within one request. After a confirmed mutation refresh affected views. A failed Sheets read is an unavailable view, never an empty success. See [schema](DATABASE_SCHEMA.md) and [contracts](API_CONTRACT.md).
+Use Node runtime for write proofs, Google Sheets API and VAPID signing. Repositories batch by worksheet and range, decode typed records and validate headers. Share reads only within one request. After a confirmed mutation refresh affected views. A failed Sheets read is an unavailable view, never an empty success. See [schema](DATABASE_SCHEMA.md) and [contracts](API_CONTRACT.md).
 
 ## Time and projections
 
-Use date-fns with a compatible timezone adapter after compatibility checks. Parse civil dates as calendar values in the profile IANA zone. Store absolute instants in UTC. Changing zone reinterprets floating academic dates and wall times after preview, leaves recorded instants fixed and regroups insights. Reject nonexistent or ambiguous wall times until disambiguation is supported. Use half-open query intervals and inclusive semester boundaries.
+Use Intl.DateTimeFormat with the stored IANA timezone. Parse civil dates as calendar values in the profile IANA zone. Store absolute instants in UTC. The shared planner displays the profile timezone as read-only. Owner changes in Sheets require a review of release dates, quiet hours, academic times and reporting boundaries. DST disambiguation is outside the Manila acceptance coverage. Use half-open query intervals and inclusive semester boundaries.
 
 Expand schedules only over the requested intersection with the term. Key by schedule ID and original local date. Apply exceptions before filtering and separately include moves into the window from outside it. Union by key, then merge dated tasks and events. Home, Calendar and reminders reuse these projections. Compute insights, achievements and flowers from canonical records on demand. No mutable counter or reward sheet.
 
 ## Timer recovery protocol
 
-1. One active timer per installation. Persist random session UUID, phase, plan, cycle position, optional subject ID, closed active intervals, current start, state and last transition in IndexedDB. Bind to an opaque account namespace. Do not store tokens, names or course content. Use a transactional revision check across tabs and notify other tabs of changes.
+1. One active timer per installation. Persist random session UUID, phase, plan, cycle position, optional subject ID, closed active intervals, current start, state and last transition in IndexedDB. Bind to an opaque workspace namespace. Do not store tokens, names or course content. Use a transactional revision check across tabs and notify other tabs of changes.
 2. Persist before acknowledging transitions. Live elapsed equals closed interval duration plus time since the open start, clamped to the plan. Derive target from remaining duration at resume. UI ticks only repaint. On pause close the interval. Reset saves an abandoned record if work occurred. A late wake closes at the calculated target, never at wake time. Detect backward clock jumps and request review. Device clock accuracy remains a limitation.
 3. Recompute on open, visibility change and reconnection. In one local transaction finalize, advance cycle only on completed focus and enqueue the immutable result under its UUID. Repeated resumes cannot create a second reward. No automatic catch-up through breaks.
-4. On authenticated reconnect replay matching pending results in order and remove only upon matching acknowledgment. Quarantine conflicting payloads. Keep sync errors visible. Do not merge active timers across devices. Storage denial requires a clear warning before starting a nonrecoverable timer. Eviction may lose unsynced work.
+4. On reconnect replay matching pending results in order and remove only upon matching acknowledgment. Quarantine conflicting payloads. Keep sync errors visible. Do not merge active timers across devices. Storage denial blocks starting a timer and shows a warning. Eviction can lose unsynced work.
+
+Phase 07 uses an IndexedDB read/write transaction on a single workspace record for transitions. Compare the expected revision on user actions. Every tab can display and control that one record. A BroadcastChannel announces changes. A Web Lock serializes queue delivery in this origin and browser profile. The timer uses no permanent leader, so closing the starting tab leaves the run recoverable. A losing tab rereads the committed state. The first successful finalization supplies the completion cue. Recheck on open, focus, page restore, visibility changes and reconnection. A clock reversal requires correcting the device time and retrying. A forward clock change can finish one current run early.
+
+The queue stores only IDs, time data, cycle state, local mute preference and outcomes. A retry uses the same UUID for the operation and the session. Delays start at five seconds and cap at five minutes. A matching result already in the validated snapshot clears a lost acknowledgment. A conflict remains flagged for manual reconciliation. Device profiles and other devices have independent counters seeded from completed history. Their independent timers can overlap. The server deduplicates equal IDs and does not infer whether different IDs describe overlapping study.
+
+A loaded planner can finish offline. In the same transaction as a timer read or change, write a display projection under recovery-v1 in the workspaces store. It contains only an absolute deadline, frozen remaining seconds or nulls and a pending flag. The neutral shell reads that projection without opening an owner record. It never modifies a session. On the next online workspace read, the existing timer state machine reconciles the original deadline and delivers queued work. Clear local timer data clears both the projection and timer records. Audio is unlocked by a gesture and may be unavailable after refresh or when iOS suspends the page.
 
 ## PWA and delivery
 
-Use a standalone manifest, root scope, Apple touch icon and maskable icons. Precache a versioned public allowlist only. On failed navigation show a neutral offline shell that can compute remaining time locally without exposing academic content. No offline access to protected pages. Require fresh online authorization for sync. Purge obsolete static caches on activation without discarding pending work. Defer incompatible worker upgrades until timer state is migrated.
+Phase 10 uses an App Router manifest, root scope, an Apple touch icon and a maskable icon. The production worker registers in secure contexts with updateViaCache set to none. The browser installs updates in the background. Waiting workers are announced and activate after controlled windows close. See [the device guide](IPHONE.md).
 
-A daily authenticated Vercel invocation evaluates enabled subscriptions, current local time, quiet hours and upcoming deadlines. Default to one digest of daily encouragement and open tasks due in the next 24 hours. Skip quiet periods and stale reminders, show upcoming items in-app regardless. Use a separate authenticated Apps Script trigger only if finer timing becomes necessary. Worker displays generic push text and opens an authenticated destination on tap. No polling loop or scheduled infrastructure for the timer.
+The worker ignores non-GET requests, API, login and OAuth routes, authentication headers and cross-origin URLs. Same-origin document navigations pass through to the server, including redirects and errors. Only a failed network fetch falls back to the public shell. The worker never writes runtime responses to Cache Storage. Precache a versioned public allowlist only. On failed navigation show a neutral offline shell that can compute remaining time locally without exposing academic content. No offline access to protected pages. Sync only with the matching online workspace. Purge obsolete static caches on activation without discarding pending work. Defer incompatible worker upgrades until timer state is migrated.
+
+The [notification pipeline](NOTIFICATIONS_SETUP.md) uses a signed push-only session and encrypted per-device preferences. A daily authenticated Vercel invocation evaluates summaries and upcoming deadlines. Optional Apps Script checks timed advance reminders on a separate route. The worker always displays a visible notification and limits taps to known planner routes. No polling loop or scheduled infrastructure for the timer.
 
 ## Capacity decisions
 

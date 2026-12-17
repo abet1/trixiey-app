@@ -1,16 +1,15 @@
-import { requirePlanner } from "@/server/auth/session";
 import { Month, Week } from "@/components/calendar";
 import { Agenda, DayDetails } from "@/components/plan";
 import { TaskSection } from "@/components/tasks";
 import { Tabs } from "@/components/ui";
+import {QuickAdd} from "@/components/event-editor";
 
 export const metadata = { title: "Calendar · Bloom" };
 
-export default async function Calendar() {
-  await requirePlanner();
+export default function Calendar() {
   return <>
-    <h1>Calendar</h1>
-    <div><Tabs label="Calendar view" items={[
+    <div className="row gap-y-2"><h1>Calendar</h1><QuickAdd/></div>
+    <div><Tabs lazy label="Calendar view" items={[
       {label:"Month",panel:<Month/>},{label:"Week",panel:<Week/>},{label:"Agenda",panel:<Agenda/>},
     ]}/></div>
     <DayDetails/>

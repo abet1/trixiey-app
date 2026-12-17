@@ -6,7 +6,7 @@ for (const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024]
     test.setTimeout(90000);
     await page.setViewportSize({width,height});
     await page.goto("/");
-    await expect(page.getByRole("heading", {name:"Hello, Gom!"})).toBeVisible();
+    await expect(page.getByRole("heading", {name:/Good (morning|afternoon|evening), Gom!/})).toBeVisible();
     for (const name of ["Home","Calendar","Tasks","Focus","Garden"]) {
       const link = page.getByRole("navigation").getByRole("link",{name});
       if (name !== "Home") await link.click();
@@ -52,7 +52,7 @@ test("settings, calendar, and the in-memory task flow", async ({page}) => {
   await expect(page.getByRole("progressbar")).toHaveAttribute("value","1");
   await page.getByRole("tab",{name:"All"}).focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("tab",{name:"Done"})).toBeFocused();
+  await expect(page.getByRole("tab",{name:"Completed"})).toBeFocused();
   await button("Remove Practice quiz").click();
   await button("Cancel").click();
   await button("Remove Practice quiz").click();
@@ -63,7 +63,7 @@ test("settings, calendar, and the in-memory task flow", async ({page}) => {
 test("small screen with enlarged type and landscape navigation", async ({page}) => {
   await page.setViewportSize({width:320,height:640});
   await page.goto("/");
-  await expect(page.getByRole("heading",{name:"Hello, Gom!"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Good (morning|afternoon|evening), Gom!/})).toBeVisible();
   await page.addStyleTag({content:"html { font-size: 200% }"});
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole("button",{name:"Add task"}).click();

@@ -1,13 +1,16 @@
 {
   "name": "bloom",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": "24.x"
   },
   "scripts": {
+    "export:key": "node scripts/export-key.mts",
+    "push:keys": "node scripts/push-keys.mts",
     "db:init": "node --conditions=react-server --env-file=.env.local scripts/init-db.mts",
-    "invite": "node --conditions=react-server --env-file=.env.local scripts/invite.mts",
+    "db:migrate": "node --conditions=react-server --env-file=.env.local scripts/migrate.mts",
+    "messages:import": "node --conditions=react-server --env-file=.env.local scripts/import-messages.mts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -25,6 +28,7 @@
     "react": "19",
     "react-dom": "19",
     "server-only": "0.0.1",
+    "web-push": "4.0.0",
     "zod": "4"
   },
   "devDependencies": {
@@ -34,6 +38,7 @@
     "@types/node": "24",
     "@types/react": "19",
     "@types/react-dom": "19",
+    "@types/web-push": "3.6.4",
     "eslint": "10",
     "postcss": "8",
     "tailwindcss": "4",

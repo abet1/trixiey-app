@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#fff4d0"/>
+  <g transform="rotate(-8 256 256)">
+    <path d="M247 241Q222 340 247 447Q257 465 268 445Q247 337 270 241" fill="#557647"/>
+    <path d="M244 428Q115 432 89 317Q216 307 244 428" fill="#94b565"/>
+    <path d="M258 439Q385 446 426 307Q296 305 258 439" fill="#658d52"/>
+    <path d="M235 420Q195 375 145 351M266 431Q303 384 368 350" fill="none" stroke="#fff4d0" stroke-width="10" stroke-linecap="round"/>
+    <g transform="translate(260 204)">
+      <defs>
+        <path id="petal" d="M-19-39C-142-177 39-249 43-122Q42-71 14-42Z"/>
+      </defs>
+      <use href="#petal" transform="rotate(18) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(54) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(90) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(126) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(162) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(198) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(234) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(270) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(306) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(342) scale(.98)" fill="#ed9d28"/>
+      <use href="#petal" transform="rotate(0)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(36)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(72)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(108)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(144)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(180)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(216)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(252)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(288)" fill="#ffca38"/>
+      <use href="#petal" transform="rotate(324)" fill="#ffca38"/>
+      <circle r="98" fill="#ffb82b"/>
+      <circle r="85" fill="#72432b"/>
+      <g fill="#fff4d0"><ellipse cx="-32" cy="-7" rx="8" ry="13"/><ellipse cx="32" cy="-7" rx="8" ry="13"/></g>
+      <path d="M-13 15Q0 34 13 15" stroke="#fff4d0" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g fill="#eb9376"><ellipse cx="-50" cy="13" rx="12" ry="7"/><ellipse cx="50" cy="13" rx="12" ry="7"/></g>
+    </g>
+  </g>
+</svg>
