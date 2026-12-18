@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Plus, Archive } from "lucide-react";
+import { Plus, Archive, Pencil } from "lucide-react";
 import { useWorkspace } from "@/client/workspace";
 import { colors, iso, weekdays } from "@/domain/planner";
 import type { Entity } from "@/domain/repository";
@@ -16,7 +16,7 @@ type Kind = keyof typeof labels;
 type EditItem = Entity<"subjects"> | Entity<"semesters"> | Entity<"schedules">;
 
 function Editor({kind,item,close}: {kind:Kind;item?:EditItem;close:()=>void}) {
-  const {repo,data,settings,today} = useWorkspace();
+  const {repo,data,settings,today,day:selectedDay} = useWorkspace();
   const {busy,error,fail,overlap,reset,run}=useAcademicSave(close);
   const [intent]=useState(()=>({id:crypto.randomUUID(),operation:crypto.randomUUID()}));
   const course = item && "code" in item ? item:undefined;
@@ -25,7 +25,7 @@ function Editor({kind,item,close}: {kind:Kind;item?:EditItem;close:()=>void}) {
   const title = (item?"Edit ":"Add ")+labels[kind];
   const [color,setColor]=useState(course?.color??colors[0]);
   const [selected,setSubject]=useState(slot?.subjectId??data.subjects[0]?.id);
-  const [day,choose]=useState(slot?.weekday??isoWeekday(today));
+  const [day,choose]=useState(slot?.weekday??isoWeekday(selectedDay));
   const parent=data.semesters.find(t=>t.id===data.subjects.find(s=>s.id===selected)?.semesterId);
   const first=parent && firstMatch(Math.max(today,Date.parse(parent.startDate)),day);
   const changed=data.exceptions.filter(e=>e.scheduleId===slot?.id && e.action!=="restore").length;
@@ -101,7 +101,7 @@ function Editor({kind,item,close}: {kind:Kind;item?:EditItem;close:()=>void}) {
   </BottomSheet>;
 }
 
-export function Academics({kind}: {kind:Kind}) {
+export function Academics({kind,embedded=false}: {kind:Kind;embedded?:boolean}) {
   const {repo,data,settings,today,clock} = useWorkspace();
   const [editor,edit] = useState<EditItem|"new">();
   const [deleting,remove] = useState<EditItem>();
@@ -113,11 +113,13 @@ export function Academics({kind}: {kind:Kind}) {
   const archive=useAcademicSave(()=>remove(undefined));
   const active=useAcademicSave(()=>{});
   return <>
-    <div className="row academic-title">
-      <h1>{{subjects:"Subjects",schedules:"Class schedule",semesters:"Semesters"}[kind]}</h1>
+    <div className="row academic-title gap-y-2">
+      {embedded ? <h2 className="section-title">Weekly classes</h2> :
+        <h1>{{subjects:"Subjects",schedules:"Class schedule",semesters:"Semesters"}[kind]}</h1>}
       {!missing && <Button variant="quiet" aria-haspopup="dialog" onClick={()=>edit("new")}><Plus size={18}/>Add {labels[kind]}</Button>}
     </div>
     {missing && <Link className="button primary" href={missing}>Set up {missing.slice(1)} first</Link>}
+    {kind==="schedules" && !!items.length && <p className="meta">Tap a class in the timetable to change one date. Edit its weekly series below to change every week.</p>}
     {kind==="semesters" && !!items.length && <div>
       <Select label="Active semester" disabled={active.busy} value={settings.activeSemesterId??""}
         onChange={e=>{
@@ -131,7 +133,9 @@ export function Academics({kind}: {kind:Kind}) {
       {active.error && <p role="alert" className="text-error">{active.error}</p>}
     </div>}
     {kind==="schedules" && items.length>0 && <Timetable/>}
-    {!items.length && <EmptyState title="Nothing here yet">Create a {labels[kind]} to get started.</EmptyState>}
+    {!items.length && <EmptyState title="Nothing here yet">{kind==="schedules" ?
+      "Weekly classes appear on your calendar throughout the subject’s semester." :
+      "Create a "+labels[kind]+" to get started."}</EmptyState>}
     <div className="divide-y divide-line">
       {kind==="schedules" && items.length>0 && <h2 className="section-title pb-2">Weekly series</h2>}
       {items.map(item=>{
@@ -145,6 +149,7 @@ export function Academics({kind}: {kind:Kind}) {
           <button className="entry" aria-haspopup="dialog" onClick={()=>edit(item)}>
             {course && <span className={"dot "+course.color}/>}
             <span><strong>{title}</strong><span className="meta block">{info.filter(Boolean).join(" · ")}</span></span>
+            {kind==="schedules" && <><span className="sr-only">Edit weekly series</span><Pencil size={16} className="ml-auto" aria-hidden/></>}
           </button>
           <IconButton label={"Archive "+title} aria-haspopup="dialog" onClick={()=>{archive.reset();remove(item);}}><Archive size={18}/></IconButton>
         </div>;

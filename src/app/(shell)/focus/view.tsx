@@ -187,7 +187,7 @@ export default function Focus() {
         </div>}
       </section>
       <p className="meta text-center">{timer.muted?"Sound muted.":"Sound is on. iOS may silence it while Bloom is in the background."}</p>
-      <Link href="/garden#activity" className="font-bold text-action underline">View study activity</Link>
+      <Link href="/garden" className="font-bold text-action underline">See my flowers</Link>
       <History/>
     </>}
     {reset && <ConfirmationDialog title="Reset timer?" confirmLabel="Reset" onClose={()=>confirm(undefined)}

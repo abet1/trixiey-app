@@ -6,7 +6,7 @@ test("all planner routes open directly without a cookie or invitation",async({pa
     const response=await request.get("/"+route,{maxRedirects:0});
     expect(response.status(),route).toBe(200);
     expect(response.headers()["set-cookie"]).toBeUndefined();
-    expect(await response.text()).not.toMatch(/Trixiey|\bGom\b|BS Psychology|Open your private invitation/);
+    expect(await response.text()).not.toMatch(/Trixiey|\bGom\b|BS Psychology|Open your private invitation/i);
   }
   const alias=await request.get("/home",{maxRedirects:0});
   expect(alias.status()).toBe(307);

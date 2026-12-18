@@ -2,7 +2,7 @@
 
 ## Trust boundaries
 
-Bloom is intended for Gom, but access is open to every visitor. No administrator, impersonation, tracking, external analytics, advertising, session replay or undisclosed reporting. Hosting, spreadsheet owners/editors, deployment operators and push infrastructure have distinct access. Tell the recipient who controls each before use. Restrict infrastructure access and remove unnecessary collaborators. A private UI cannot prevent a spreadsheet editor reading its contents.
+Bloom is intended for gom, but access is open to every visitor. No administrator, impersonation, tracking, external analytics, advertising, session replay or undisclosed reporting. Hosting, spreadsheet owners/editors, deployment operators and push infrastructure have distinct access. Tell the recipient who controls each before use. Restrict infrastructure access and remove unnecessary collaborators. A private UI cannot prevent a spreadsheet editor reading its contents.
 
 ## Direct access
 
@@ -30,7 +30,7 @@ Keep academic history and messages until owner-directed removal. Daily dispatch 
 2. Transfer repository, hosting, Cloud and workbook ownership with the owner. Re-share only with the replacement service account. Verify the rotated owner key, device alert enrollment and intended public planner access.
 3. Rotate service, session, scheduler and VAPID credentials. Revoke old keys, grants, collaborators and subscriptions. Clear old device state. Verify old access denied, new access works, export reconciles and reminders require fresh consent. Resume scheduling only after validation.
 4. For deletion offer export first, stop dispatch, revoke sessions and sharing, clear devices, remove records and owner-controlled backups, and explain provider retention limits. No silent deletion.
-5. On suspected exposure disable affected access first, rotate compromised keys, review sanitized audit evidence, inform Gom, recover from a verified snapshot if necessary and rerun denial tests before reopening.
+5. On suspected exposure disable affected access first, rotate compromised keys, review sanitized audit evidence, inform gom, recover from a verified snapshot if necessary and rerun denial tests before reopening.
 
 ## Phase 10 offline boundary
 

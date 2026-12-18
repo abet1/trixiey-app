@@ -3,20 +3,17 @@
 import Link from "next/link";
 import {greeting} from "@/domain/greeting";
 import {WelcomeTour} from "@/components/welcome-tour";
-import {useMemo} from "react";
-import {studyDuration} from "@/domain/study";
 import { useWorkspace } from "@/client/workspace";
-import { activity,dayPlan,iso } from "@/domain/planner";
+import { dayPlan,iso } from "@/domain/planner";
 import { DayDetails,Upcoming } from "@/components/plan";
-import { BookHeart, CheckCircle2, Timer, Play } from "lucide-react";
+import { BookHeart, CheckCircle2, Flower2, Play } from "lucide-react";
 import { Meadow } from "@/components/meadow";
 import { Week } from "@/components/calendar";
 import { TaskSection } from "@/components/tasks";
 import {QuickAdd} from "@/components/event-editor";
 
 export default function Home() {
-  const {settings,data,today,zone,timer,clock} = useWorkspace();
-  const {day}=useMemo(()=>activity(data,today,zone),[data,today,zone]);
+  const {settings,data,today,timer,clock} = useWorkspace();
   const tasks = dayPlan(data,today).tasks;
   const note=data.messages.find(m=>m.kind==="daily" && m.showOn===iso(today));
   return <>
@@ -37,10 +34,7 @@ export default function Home() {
     {!settings.welcomeDone && <WelcomeTour/>}
     <div className="daily-summary">
       <Link href="/tasks?view=today"><CheckCircle2 size={19}/><span>{tasks.length?<><strong>{tasks.filter(t=>t.completedAt).length} of {tasks.length}</strong> done today</>:"No tasks due today"}</span></Link>
-      <Link href="/garden#activity" className="flex-wrap">
-        <Timer size={19}/><span><strong>{studyDuration(day.activeMs)}</strong> focused</span>
-        <span className="text-muted text-meta">{day.sessions} {day.sessions===1?"session":"sessions"} · {day.tasks} {day.tasks===1?"task":"tasks"} finished</span>
-      </Link>
+      <Link href="/garden"><Flower2 size={19} aria-hidden/>See my flowers</Link>
     </div>
     <QuickAdd/>
     <Week/>

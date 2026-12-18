@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { fictionalWorkspace } from "../fixtures/prototype";
-import { activity, dayPlan, isLate } from "@/domain/planner";
+import {flowersFor} from "@/domain/study";
+import { dayPlan, isLate } from "@/domain/planner";
 import { civilDay, offset } from "@/domain/days";
 
 const zone = "Asia/Manila";
@@ -8,7 +9,7 @@ const now = new Date("2030-01-22T08:00:00Z");
 const today = civilDay(now,zone);
 const demo = () => fictionalWorkspace(now,zone,"Sample");
 
-it("projects the same records into classes, tasks and activity",async()=>{
+it("projects the same records into classes and tasks",async()=>{
   const repo = await demo();
   const plan = dayPlan(repo.snapshot(),today);
   expect(plan.classes).toHaveLength(2);
@@ -19,7 +20,7 @@ it("projects the same records into classes, tasks and activity",async()=>{
   expect(isLate(task,today,"17:00")).toBe(true);
   const updated = await repo.save("tasks",{...task,completedAt:now.toISOString()},task);
   expect(isLate(updated,today,"17:01")).toBe(false);
-  expect(activity(repo.snapshot(),today,zone).done).toBe(2);
+  expect(dayPlan(repo.snapshot(),today).tasks.filter(t=>t.completedAt).length).toBe(2);
   await expect(repo.archive("tasks",task)).rejects.toThrow("Outdated");
   await repo.archive("tasks",updated);
   expect(await repo.get("tasks",task.id)).toBeUndefined();
@@ -42,7 +43,7 @@ it("counts focus completions but not breaks",async()=>{
   const session = {taskId:null,cycleIndex:1,plannedSeconds:60,outcome:"completed" as const,
     segments:[[new Date(+now-60000).toISOString(),now.toISOString()] as [string,string]],subjectId:null,activeMs:60000,endedAt:now.toISOString()};
   await repo.save("sessions",{...session,phase:"short"});
-  expect(activity(repo.snapshot(),today,zone).count).toBe(5);
+  expect(flowersFor(repo.snapshot().sessions).length).toBe(5);
   await repo.save("sessions",{...session,phase:"focus"});
-  expect(activity(repo.snapshot(),today,zone)).toMatchObject({count:6,todayMin:26});
+  expect(flowersFor(repo.snapshot().sessions)).toHaveLength(6);
 });

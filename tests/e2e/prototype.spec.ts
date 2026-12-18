@@ -93,14 +93,14 @@ test("one completed focus earns one flower and a break earns none",async({page})
   await button(page,"Start").click();
   await go(page,"Garden");
   await page.clock.fastForward(61000);
-  await expect(page.getByText("6 flowers from 6 focus sessions.")).toBeVisible();
+  await expect(page.locator("[data-bloom]")).toHaveCount(6);
   await go(page,"Focus");
   await expect(button(page,"Short break")).toHaveAttribute("aria-pressed","true");
   await button(page,"Start").click();
   await page.clock.fastForward(61000);
   await expect(button(page,"Focus")).toHaveAttribute("aria-pressed","true");
   await go(page,"Garden");
-  await expect(page.getByText("6 flowers from 6 focus sessions.")).toBeVisible();
+  await expect(page.locator("[data-bloom]")).toHaveCount(6);
 });
 
 test("settings links reach all secondary screens", async({page},info)=>{

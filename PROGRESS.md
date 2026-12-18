@@ -488,3 +488,17 @@ Follow the deployment guide from a trusted clean checkout. Generate a private ex
 The initial [release branch checks](https://github.com/abet1/trixiey-app/actions/runs/50109230656) failed in WebKit during a deadline edit. A rerun also exposed a two-tab start race. The [next run](https://github.com/abet1/trixiey-app/actions/runs/50164074326) passed the simultaneous-start test but still timed out waiting for a task update. Both tabs now issue Start against the same timer revision. Clearing a deadline recreates both native editors. Browser tests cover keyboard submission, the update payload and a separate pointer save followed by reload.
 
 Local verification passed with `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (101 tests), `npm.cmd run build` and `$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- tests/e2e/calendar.spec.ts --workers=2 --reporter=dot` (14 tests). See [Bloom checks](https://github.com/abet1/trixiey-app/actions/workflows/checks.yml) for the full run on each revision. These checks do not deploy or certify live services and physical devices.
+
+## 2026-12-18 · Nickname, Garden and weekly classes
+
+- The default nickname is `gom`. The workspace displays the old capitalized default in lowercase even on existing workbooks. Custom nicknames remain unchanged. No migration is needed.
+- Garden now shows illustrated plots, a screen reader list of species and gentle copy. Each distinct full synced focus still grows a flower. Removed study reports, the flower journal, badges and the Home study summary. Focus still shows individual sessions and sync status. Existing records stay intact.
+- Calendar → Classes shares the timetable, list, weekly series editor and one-date changes with Class schedule. Browsing a week carries the selected date across views. Saved meetings appear automatically within the semester, using the existing recurrence rules.
+
+### Review
+
+Use a test semester and subject. Add a class under Calendar → Classes, edit the time with the pencil under Weekly series, then check Month, Week, Agenda and the next week. Move one date from the timetable and check that the next occurrence is unchanged. Complete one focus, let it sync and revisit Garden after a refresh. Check that a break adds no flower. Local fixture screenshots are under `out/calendar/classes-*.png` and `out/garden/`.
+
+Local checks passed with `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (92 unit and integration tests) and `npm.cmd run build`. Retired tests for removed reports and badges. Added coverage for existing profile nicknames, flower ordering, pauses and weekly edits. No production spreadsheet edits, Vercel deployment or physical iPhone verification.
+
+`$env:BLOOM_TEST_PRODUCTION='1'; npm.cmd run test:e2e -- --workers=2 --reporter=dot` passed all 106 Playwright tests across Chromium and WebKit with synthetic data. Reviewed the 320px Classes screenshots in both engines and the empty, five-flower and paged Garden in Chromium. Browser emulation leaves the [physical iPhone checks](docs/IPHONE_ACCEPTANCE_TEST.md) open. `git diff --check` passed.

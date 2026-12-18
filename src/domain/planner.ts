@@ -89,5 +89,4 @@ export function milestones(data:Snapshot,today:number,clock:string) {
     upcoming:tasks.filter(t=>t.dueDate!>iso(today))};
 }
 
-export {activity} from "./study";
 export const nextWeek = (day: number) => Array.from({length:7}, (_,i) => offset(day,i));

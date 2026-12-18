@@ -9,7 +9,20 @@ import {legacyDigest,legacyHeaders,v2Digest,v2Headers,v3Headers,v3Digest,v4Heade
 import {migrate} from "@/server/repositories/migrate";
 import {importMessages} from "@/server/repositories/import-messages";
 import samples from "../../seeds/messages.example.json";
-import {activity,dayPlan} from "@/domain/planner";
+import {flowersFor} from "@/domain/study";
+import {dayPlan} from "@/domain/planner";
+
+it("displays the original nickname in lowercase without rewriting custom profiles",async()=>{
+  const {client}=fake();
+  await init(client);
+  const db=await planner(client);
+  const profile=[...db.Profile.values()][0].row;
+  profile.nickname="Gom";
+  expect(project(db).settings[0].nickname).toBe("gom");
+  expect(profile.nickname).toBe("Gom");
+  profile.nickname="Sunny";
+  expect(project(db).settings[0].nickname).toBe("Sunny");
+});
 
 it("opens without invitations and checks the origin, write proof and timer workspace",async()=>{
   const {client}=fake();
@@ -414,9 +427,8 @@ it("recovers a committed focus append, checks task links and rejects forged time
   grid.push(additional);
   const snapshot=project(await planner(client));
   expect(snapshot.sessions).toHaveLength(1);
-  const garden=activity(snapshot,Date.parse("2030-01-01"));
-  expect(garden.flowers).toHaveLength(1);
-  expect(garden.lifetime.activeMs).toBe(60000);
+  expect(flowersFor(snapshot.sessions)).toHaveLength(1);
+  expect(snapshot.sessions[0].activeMs).toBe(60000);
   expect(project(await planner(client)).sessions[0]).toMatchObject(fields);
   await expect(persist(client,await planner(client),mutation.parse({...cmd,fields:{...fields,taskId:null}}),null,id)).rejects.toThrow("CONFLICT");
   additional[additional.length-1]="";

@@ -89,7 +89,9 @@ export function project(db:Planner, now=new Date()):Snapshot {
       id:settings.id,revision:settings.revision,createdAt:settings.createdAt,updatedAt:settings.updatedAt,
       displayName:profile.displayName,program:profile.program??"",greeting:settings.greeting??"time",
       showMascot:settings.showMascot??true,decorativeMotion:settings.decorativeMotion??true,welcomeDone:settings.welcomeDone??false,
-      activeSemesterId:settings.activeSemesterId,nickname:profile.nickname,sunday:settings.sunday,
+      activeSemesterId:settings.activeSemesterId,sunday:settings.sunday,
+      // Existing workbooks may still have the original capitalized default.
+      nickname:profile.nickname==="Gom"?"gom":profile.nickname,
       focus:settings.focusMin,short:settings.shortMin,long:settings.longMin,cycleLength:settings.cycleLength,
       dailyEnabled:settings.dailyEnabled,deadlineEnabled:settings.deadlineEnabled,
       quietStart:settings.quietStart??"22:00",quietEnd:settings.quietEnd??"07:00",

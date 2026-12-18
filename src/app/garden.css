@@ -1,64 +1,8 @@
 @layer components {
   .garden-plot { @apply overflow-hidden rounded-panel bg-[#eef2d9]; }
-  .garden-plot summary { @apply min-h-touch text-center text-meta text-success; }
-  .garden-plot summary:focus-visible { outline-offset:-3px; }
   .garden-scene { display:block; width:100%; }
-  .garden-lifetime {
-    @apply grid grid-cols-3 items-start gap-1 text-center text-meta text-muted;
-  }
-  .garden-lifetime span + span { @apply border-l border-line; }
-  .garden-lifetime strong {
-    @apply block text-lg font-extrabold tabular-nums text-coffee;
-  }
-  .study-insights { @apply border-y border-line py-5; }
-  .study-chart { @apply grid grid-cols-7 gap-1; }
-  .study-chart button {
-    @apply grid min-w-0 justify-items-center gap-1 rounded-field py-2 text-meta font-bold tabular-nums;
-  }
-  .study-chart button:disabled { opacity:1; color:var(--color-muted); }
-  .study-chart [aria-pressed=true] { @apply bg-vanilla text-action; }
-  .study-column {
-    @apply flex items-end rounded-full bg-[#f0eade];
-    height:6rem;
-    width:min(1.7rem,68%);
-  }
-  .study-column > span { @apply w-full rounded-full bg-[#76925b]; min-height:3px; }
-  [aria-pressed=true] .study-column > span { background:#cf942a; }
-  .study-totals { @apply my-3 divide-y divide-line text-meta; }
-  .study-summary {
-    @apply grid items-center gap-1 py-3 text-right tabular-nums;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-  }
-  .study-summary :first-child { text-align:left; }
-  .study-period { @apply mb-2 flex rounded-full bg-[#f4eedf] p-1; }
-  .study-period button { @apply min-h-touch rounded-full px-3 text-meta font-bold; }
-  .study-period [aria-pressed=true] { @apply bg-butter; }
-  .subject-track, .badge-track { @apply block overflow-hidden rounded-full bg-[#efeade]; height:.45rem; }
-  .subject-track .dot { height:100%; min-width:3px; }
-  .badge-track { @apply mt-2 h-1.5; }
-  .badge-track span { @apply block h-full rounded-full bg-[#779961]; }
-  .badge-list { @apply grid gap-x-8; }
-  .badge-list button { @apply flex w-full items-center gap-3 border-b border-line py-3; }
-  .badge-list svg { flex-shrink:0; }
-  .badge-art { @apply grid size-14 shrink-0 place-items-center rounded-full bg-vanilla text-action; }
-  .badge-list li:nth-child(3n+2) .badge-art { background:#fbe8e2; color:#944454; }
-  .badge-list li:nth-child(3n+3) .badge-art { background:#e6edcb; color:#426439; }
-  .badge-art svg { width:70%; height:78%; }
-  .badge-art.large { @apply size-32; }
-  .badge-art .lucide { width:55%; height:55%; stroke-width:1.6; }
-  @container (width >= 36rem) {
-    .badge-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .study-column { height:8rem; }
-  }
-  @container (width < 22rem) {
-    .study-summary { grid-template-columns:1fr 1fr; }
-    .study-summary :nth-child(3) { text-align:left; }
-    .study-chart { gap:0; }
-    .study-chart button { font-size:.78rem; }
-  }
   @media (prefers-reduced-motion:no-preference) {
     .garden-stem { animation:garden-sway 2.6s ease-in-out 2; }
-    .study-column > span { transition:height .25s ease; }
   }
 }
 @keyframes garden-sway {

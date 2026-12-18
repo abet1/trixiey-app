@@ -24,6 +24,7 @@
   .day-list[aria-current=date] h3 { @apply text-success; }
   fieldset.stack { min-inline-size: 0; }
   @container (max-width: 22rem) {
+    .calendar-views > .tabs button { font-size: .875rem; }
     .academic-title h1 { font-size: 1.36rem; }
     .academic-title .button, .timetable-heading .button { padding-inline: .625rem; gap: .25rem; }
     .timetable-heading .section-title { font-size: 1.08rem; }

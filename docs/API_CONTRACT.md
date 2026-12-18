@@ -94,8 +94,7 @@ For each collection below support GET list, POST create, GET and PATCH `/{id}`. 
 | GET, PUT /schedules/{id}/exceptions/{originalDate} | Read or set action and replacement fields → exception DTO or null on absent GET. Restore with action restore. |
 | POST /focus-sessions | Immutable session ID, subjectId, taskId, phase, cycleIndex, plannedSeconds, endedAt, segments, activeMs and outcome → verified session including computed activeMs. |
 | GET /focus-sessions | Window by end date, optional subjectId and phase → paginated history. |
-| GET /insights | Required window → activeMs, completedFocus, completedTasks, daily and Monday-week buckets plus per-subject totals including null. Include intersecting intervals. |
-| GET /garden | Lifetime flower count, unlocked species, milestone progress and paginated flowers keyed by session ID, ordered by endedAt then id. |
+| GET /garden | Paginated flowers with species, keyed by session ID, ordered by endedAt then id. |
 | GET /letters | Released enabled letters through today, newest first, and permanent dedication. |
 
 Example POST /tasks body with synthetic ID and normal default priority

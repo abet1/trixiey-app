@@ -44,9 +44,9 @@ Use Node runtime for write proofs, Google Sheets API and VAPID signing. Reposito
 
 ## Time and projections
 
-Use Intl.DateTimeFormat with the stored IANA timezone. Parse civil dates as calendar values in the profile IANA zone. Store absolute instants in UTC. The shared planner displays the profile timezone as read-only. Owner changes in Sheets require a review of release dates, quiet hours, academic times and reporting boundaries. DST disambiguation is outside the Manila acceptance coverage. Use half-open query intervals and inclusive semester boundaries.
+Use Intl.DateTimeFormat with the stored IANA timezone. Parse civil dates as calendar values in the profile IANA zone. Store absolute instants in UTC. The shared planner displays the profile timezone as read-only. Owner changes in Sheets require a review of release dates, quiet hours, and academic times. DST disambiguation is outside the Manila acceptance coverage. Use half-open query intervals and inclusive semester boundaries.
 
-Expand schedules only over the requested intersection with the term. Key by schedule ID and original local date. Apply exceptions before filtering and separately include moves into the window from outside it. Union by key, then merge dated tasks and events. Home, Calendar and reminders reuse these projections. Compute insights, achievements and flowers from canonical records on demand. No mutable counter or reward sheet.
+Expand schedules only over the requested intersection with the term. Key by schedule ID and original local date. Apply exceptions before filtering and separately include moves into the window from outside it. Union by key, then merge dated tasks and events. Home, Calendar and reminders reuse these projections. Garden derives flowers from distinct completed full focus sessions on demand. The calendar Classes tab and Class schedule page share the editor, timetable and selected date. No mutable counter or reward sheet.
 
 ## Timer recovery protocol
 

@@ -5,7 +5,7 @@ import type {Collection} from "@/domain/repository";
 // Only browser requests in these UI tests are intercepted. The app has no test mode.
 export const test=base.extend({
   page:async({page},use)=>{
-    const fixture=await fictionalWorkspace(new Date(),"Asia/Manila","Gom");
+    const fixture=await fictionalWorkspace(new Date(),"Asia/Manila","gom");
     await page.context().route("**/api/v1/workspace",async route=>{
       const request=route.request();
       if (request.method()==="POST") {

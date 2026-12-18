@@ -6,7 +6,7 @@ for (const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024]
     test.setTimeout(90000);
     await page.setViewportSize({width,height});
     await page.goto("/");
-    await expect(page.getByRole("heading", {name:/Good (morning|afternoon|evening), Gom!/})).toBeVisible();
+    await expect(page.getByRole("heading", {name:/Good (morning|afternoon|evening), gom!/})).toBeVisible();
     for (const name of ["Home","Calendar","Tasks","Focus","Garden"]) {
       const link = page.getByRole("navigation").getByRole("link",{name});
       if (name !== "Home") await link.click();
@@ -63,7 +63,7 @@ test("settings, calendar, and the in-memory task flow", async ({page}) => {
 test("small screen with enlarged type and landscape navigation", async ({page}) => {
   await page.setViewportSize({width:320,height:640});
   await page.goto("/");
-  await expect(page.getByRole("heading",{name:/Good (morning|afternoon|evening), Gom!/})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Good (morning|afternoon|evening), gom!/})).toBeVisible();
   await page.addStyleTag({content:"html { font-size: 200% }"});
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole("button",{name:"Add task"}).click();
@@ -75,7 +75,7 @@ test("small screen with enlarged type and landscape navigation", async ({page}) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(844);
 });
 
-test("focus controls and garden guide work with reduced motion", async ({page}) => {
+test("focus controls and garden flowers work with reduced motion", async ({page}) => {
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/focus");
   await page.getByRole("button",{name:"Start"}).click();
@@ -85,6 +85,5 @@ test("focus controls and garden guide work with reduced motion", async ({page}) 
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await expect(page.getByRole("timer")).toHaveText("25:00");
   await page.getByRole("link",{name:"Garden"}).click();
-  await page.getByRole("button",{name:"Tulip"}).click();
-  await expect(page.getByRole("dialog")).toContainText("A moment of kindness");
+  await expect(page.locator(".garden-stem").first()).toHaveCSS("animation-name","none");
 });

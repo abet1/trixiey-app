@@ -54,9 +54,9 @@ Mount Dialog, BottomSheet or ConfirmationDialog conditionally. Native modal beha
 
 ### Shell and artwork
 
-The shared layout keeps one readable column up to 52rem wide. The labeled dock stays at the bottom with safe-area clearance and becomes a narrower floating bar at 40rem. Header buttons open temporary settings and notification sheets. Home combines the greeting, a focus shortcut, a week selector and a task summary. Calendar provides a month grid. The active day is filled, today is marked and task dots include accessible text.
+The shared layout keeps one readable column up to 52rem wide. The labeled dock stays at the bottom with safe-area clearance and becomes a narrower floating bar at 40rem. Header buttons open temporary settings and notification sheets. Home combines the greeting, a focus shortcut, a week selector and a task summary. Calendar groups Month, Week, Agenda and Classes in one tab bar. Classes shows the weekly timetable, list and recurring series editor. The active day is filled, today is marked and task dots include accessible text.
 
-Use `Flower`, `FlowerHead`, `FloralCorner` and `Mascot` from `@/components/flowers`. Home uses a single illustrated scene from `meadow.tsx`. Garden uses an illustrated landscape of up to ten flowers per plot. The journal pairs species with subject and date. Flower motion stops after two gentle passes and respects reduced motion. The seven-day study chart uses selectable labeled buttons, visible minute values and a selected-day summary. Subject bars pair color with text and duration. The empty task list uses a notebook drawing. SVGs are decorative and excluded from the accessibility tree.
+Use `Flower`, `FlowerHead`, `FloralCorner` and `Mascot` from `@/components/flowers`. Home uses a single illustrated scene from `meadow.tsx`. Garden uses an illustrated landscape of up to ten flowers per plot. A screen reader list names each flower in the visible plot. Flower motion stops after two gentle passes and respects reduced motion. The empty task list uses a notebook drawing. SVGs are decorative and excluded from the accessibility tree.
 
 ### Visual checks
 

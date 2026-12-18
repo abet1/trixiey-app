@@ -2,7 +2,7 @@
 
 *A little space to grow.*
 
-An iPhone-first academic planner for Trixiey (Gom), a BS Psychology student. Bloom brings her timetable, assignments, focus sessions and a little garden together in an installable web app.
+An iPhone-first academic planner for Trixiey (gom), a BS Psychology student. Bloom brings her timetable, assignments, focus sessions and a little garden together in an installable web app.
 
 **Direct access.** Open the regular Bloom URL to go straight to Home. Anyone who can reach the site can read the profile, academic history and released letters, and change the planner. There is no sign-in, invitation or device restriction. Only put information here that you are comfortable sharing publicly.
 
@@ -48,11 +48,13 @@ Start Focus in the shared planner. Set 1–180 minutes per phase and 1–12 focu
 
 An open planner can finish a timer offline. Reconnect and check Session history for sync status before clearing local data. Reopening the planner needs a connection. The offline page can display remaining time until the next online launch reconciles the timer. Timers are shared across tabs in the same browser profile. Independent devices and separate browser profiles have separate timers. Avoid starting overlapping sessions. Sound needs user interaction and may be silent when iOS suspends the app.
 
+## Weekly classes
+
+Open Calendar and choose Classes. Set up a semester and subject first, then use Add class to choose a weekday and time. The class repeats within the semester in Month, Week, Agenda and Home. Use the pencil under Weekly series to edit every occurrence. Tap a timetable or list entry to move or cancel just that date. The Class schedule shortcut opens the same records.
+
 ## My Little Garden
 
-Open Garden or follow the study summary from Home. One full synced focus session plants one flower. Use the plot arrows and flower journal to revisit past blooms. Select a day in the seven-day chart to compare it with the reporting week, then switch the subject breakdown between day and week. Weeks are Monday through Sunday in the workspace timezone, Asia/Manila by default. The calendar week-start option only changes the planner views.
-
-Garden derives its counts directly from tasks and sessions.
+Open Garden or choose See my flowers on Home or Focus. Each full synced focus session plants a flower. Use the arrows to revisit older plots. Flowers stay through breaks and time away. Session history and pending sync details are in Focus.
 
 ## Verify and preview
 
@@ -89,7 +91,7 @@ Node 24.14.0, npm 11.1.0 for local scripts and npm 11.21.3 for lockfile resoluti
 | --- | --- |
 | Where did work stop? | [Progress and open decisions](PROGRESS.md) |
 | How should contributors work? | [Repository instructions](AGENTS.md) |
-| What will Gom experience? | [Product flows and rules](docs/PROJECT_SPEC.md) |
+| What will gom experience? | [Product flows and rules](docs/PROJECT_SPEC.md) |
 | How will it fit together? | [Architecture and proposed tree](docs/ARCHITECTURE.md) |
 | What will each sheet store? | [Schema and reconciliation](docs/DATABASE_SCHEMA.md) |
 | How will it look and feel? | [Design system](docs/DESIGN_SYSTEM.md) |

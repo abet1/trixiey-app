@@ -11,26 +11,25 @@ One shared planner intended for one student. Anyone who reaches the site can rea
 
 ## Home
 
-Greet Gom by configured nickname according to local morning, afternoon or evening. Show the daily message, next and remaining classes in time order, today's tasks with completed/total progress, overdue work separately, next seven days of deadlines and nearest exam countdown. Use dated tasks due today as the denominator, including completed ones. At zero show an empty state. Quick actions open Add task, Add event and Start focus. Tapping a summary opens the corresponding filtered view. No sample records in a new account.
+Greet gom by configured nickname according to local morning, afternoon or evening. Show the daily message, next and remaining classes in time order, today's tasks with completed/total progress, overdue work separately, next seven days of deadlines and nearest exam countdown. Use dated tasks due today as the denominator, including completed ones. At zero show an empty state. Quick actions open Add task, Add event and Start focus. Tapping a summary opens the corresponding filtered view. No sample records in a new account.
 
 ## Academic setup and calendar
 
 - Create a named semester with inclusive dates, then assign subjects with title, optional code, professor, room and color. Select an active semester for defaults. Overlapping terms may coexist. Archiving preserves history and hides a term from default lists. Block date edits that invalidate dependencies.
 - Add one or more weekday and local start/end pairs per subject with optional room override. Preview the next occurrence. Same-day only in V1. Warn about overlap, allow deliberate confirmation. Edit a series with impact preview, or tap a date to cancel, move or restore that occurrence. Preserve the original date as identity even when moved across weeks. Reject moves outside the term. Require resolution of exceptions orphaned by series edits.
-- Calendar opens this month. Switch month/week/agenda, swipe or use previous/next, jump to Today, select a date and open a record. Include classes, tasks with a date, events and exams. Show all-day entries before timed entries. Expose overlaps individually. Undated tasks stay in Tasks.
+- Calendar opens this month. Choose Classes to view, add and edit the same weekly schedule as the Class Schedule page. Share the selected date across views. Switch month/week/agenda, swipe or use previous/next, jump to Today, select a date and open a record. Include classes, tasks with a date, events and exams. Show all-day entries before timed entries. Expose overlaps individually. Undated tasks stay in Tasks.
 - Create a timed or all-day event with optional subject. Exam, semester break and custom countdown are event kinds. Count down to the start by local calendar days, showing Today at zero. All-day spans include both dates. Timed spans exclude their end instant. Show In progress after the start, Ended today after a timed finish and Past on subsequent days. Finished entries remain in calendar history and leave the Home countdown list. Tasks supply deadline countdowns without a duplicate event.
 
 ## Tasks
 
 Create with title alone. Optionally add due date, time, subject, priority, notes and ordered subtasks. Edit, check, reopen or archive. A date alone becomes overdue at the next local midnight, a timed deadline at its instant if still open. Checking all subtasks offers parent completion. Parent completion is explicit and leaves child states intact. Reopening clears completion time. Search title and notes case-insensitively. Combine status, subject, priority and date filters. Today includes all tasks due on the current local date. Upcoming lists open tasks due after today. Sort by deadline (undated last), priority (urgent, high, normal, low) or newest creation, with stable ID ties. Clear filters in one tap.
 
-## Focus, insights and garden
+## Focus and garden
 
 - Select an optional task and subject and start a 25-minute focus. A linked task selects its subject. Pause, resume or confirm reset. Offer a 5-minute break after completion, 15 after every fourth completed focus. Breaks and subsequent sessions require a tap. Duration or cycle changes affect future starts. Restore the active phase on return. Explain best-effort alerts.
-- Show pending sync separately. Count only active focus seconds, capped at plan, including partial work from a recorded reset. Exclude pauses and breaks. Show history and insights from Focus, with daily and weekly totals, completed focus count, currently completed tasks by completion date and seconds by subject including unassigned. Split time at local midnight. Credit completion on the finish date.
-- My Little Garden grows one flower per distinct persisted full focus. Order by finish instant then session UUID, with that UUID identifying the flower. The first four flowers are daisies, five through nine are tulips and ten onward are sunflowers. Show up to ten per plot with an equivalent journal. Inactivity and archived subjects never remove flowers.
-- Award First Bloom on the first flower, unlock tulips at five sessions and sunflowers at ten. Award Growing Strong at five hours of active focus, Little Wins at 25 currently completed tasks, Wildflower Garden at 50 full focus sessions and In Full Bloom at 25 hours of active focus. Count recorded partial focus toward time only. Reopening or archiving a task can reduce Little Wins progress.
-- Reports always use Monday through Sunday in the workspace timezone, independent of the calendar display preference. Home links to the seven-day chart and daily or weekly subject breakdown. Completed task counts use completion instants, separate from progress on work due today.
+- Show individual sessions and pending sync in Focus. Keep partial sessions in history. Home links to Garden and shows progress on tasks due today.
+- My Little Garden grows one flower per distinct persisted full focus. Order by finish instant then session UUID, with that UUID identifying the flower. The first four flowers are daisies, five through nine are tulips and ten onward are sunflowers. Show up to ten per plot with an accessible list of flower species. Inactivity and archived subjects never remove flowers.
+- Keep Garden free of study analytics, achievement badges and task counts. Partial sessions and breaks never plant flowers.
 
 ## Personal space and control
 

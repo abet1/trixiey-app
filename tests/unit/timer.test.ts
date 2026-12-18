@@ -1,8 +1,7 @@
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {elapsed,initialBook,matches,retryDelay,settle,target,transition,validPlan,type Action,type TimerBook} from "@/domain/timer";
-import {activity} from "@/domain/planner";
+import {flowersFor} from "@/domain/study";
 import {recoveryView} from "@/domain/recovery";
-import {fictionalWorkspace} from "../fixtures/prototype";
 
 const plan={focus:25,short:5,long:15,cycleLength:4};
 const start=()=>({type:"start" as const,id:crypto.randomUUID()});
@@ -122,14 +121,12 @@ it("keeps the same ID after a lost acknowledgment, quarantines conflicts and set
   expect(settle(clear,item,true).pending).toEqual([]);
 });
 
-it("splits active study at Manila midnight, excluding breaks and counting only full focus rewards",async()=>{
-  const zone="Asia/Manila";
-  const data=(await fictionalWorkspace(new Date(),zone,"Sample")).snapshot();
+it("grows one flower across Manila midnight and excludes breaks",()=>{
   const running=step(initialBook(),start());
   advance(1500);
   const done=step(running);
   const record={...done.pending[0],createdAt:"",updatedAt:"",revision:1};
-  const snapshot={...data,sessions:[record,{...record,phase:"long" as const,id:"rest"}]};
-  expect(activity(snapshot,Date.parse("2026-12-13"),zone)).toMatchObject({count:1,todayMin:10,weekMin:10});
-  expect(activity(snapshot,Date.parse("2026-12-14"),zone)).toMatchObject({count:1,todayMin:15,weekMin:15});
+  expect(record.activeMs).toBe(1500000);
+  expect(record.endedAt).toBe("2026-12-13T16:15:00.000Z");
+  expect(flowersFor([record,{...record,phase:"long",id:"rest"}])).toEqual([{id:record.id,species:"Daisy"}]);
 });

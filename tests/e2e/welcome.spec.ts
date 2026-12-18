@@ -9,6 +9,6 @@ for (const width of [320, 430]) {
     await expect(page.getByText("A little space to grow.")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    expect(await response!.text()).not.toMatch(/Trixiey|\bGom\b|BS Psychology/);
+    expect(await response!.text()).not.toMatch(/Trixiey|\bGom\b|BS Psychology/i);
   });
 }

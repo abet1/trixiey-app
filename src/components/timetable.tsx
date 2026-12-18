@@ -58,8 +58,7 @@ function ChangeMeeting({target,close}:{target:Target;close:()=>void}) {
 }
 
 export function Timetable() {
-  const {data,day,today,settings,zone}=useWorkspace();
-  const [cursor,browse]=useState(day);
+  const {data,day:cursor,select:browse,today,settings,zone}=useWorkspace();
   const [target,change]=useState<Target>();
   const [list,toggle]=useState(false);
   const week=weekOf(cursor,settings.sunday);

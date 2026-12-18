@@ -3,8 +3,6 @@
 import {useState} from "react";
 import {ChevronLeft,ChevronRight} from "lucide-react";
 import Link from "next/link";
-import {useWorkspace} from "@/client/workspace";
-import {subject} from "@/domain/planner";
 import {plotSize,type Bloom} from "@/domain/study";
 import {FlowerHead} from "./flowers";
 import {IconButton} from "./ui";
@@ -39,6 +37,17 @@ function Landscape({flowers}:{flowers:Bloom[]}) {
   return <svg viewBox="0 0 400 214" aria-hidden="true" className="garden-scene" strokeLinecap="round">
     <rect width="400" height="214" fill="#f9edc6"/>
     <circle cx="319" cy="40" r="24" fill="#f8c64c"/>
+    <g transform="translate(321 37)">
+      <g fill="#704327">
+        <ellipse cx="-8" rx="1.6" ry="2.6"/>
+        <ellipse cx="8" rx="1.6" ry="2.6"/>
+      </g>
+      <path d="M-3 4Q0 8 3 4" stroke="#704327" strokeWidth="1.6" fill="none"/>
+      <g fill="#f29754">
+        <ellipse cx="-12" cy="5" rx="4" ry="2"/>
+        <ellipse cx="12" cy="5" rx="4" ry="2"/>
+      </g>
+    </g>
     {Array.from({length:12},(_,i)=><path key={i} d="M319 8v-5" transform={"rotate("+i*30+" 319 40)"} stroke="#eca740" strokeWidth="2.5"/>)}
     <path fill="#fffaf0" d="M16 51Q16 40 31 39C29 11 66 8 74 30Q94 24 96 42Q110 41 111 51Z M254 61Q254 54 268 53C268 35 295 35 298 49Q316 44 322 61Z"/>
     <path d="M130 26q6 -2 10 5q3 -8 10 -8M157 17q4 0 7 4q3 -6 8 -5" fill="none" stroke="#9d8050" strokeWidth="2"/>
@@ -74,7 +83,6 @@ function Landscape({flowers}:{flowers:Bloom[]}) {
 }
 
 export function GardenPlot({flowers}:{flowers:Bloom[]}) {
-  const {data,zone}=useWorkspace();
   const [page,setPage]=useState<number>();
   const last=Math.max(0,Math.ceil(flowers.length/plotSize)-1);
   const current=Math.min(page??last,last);
@@ -84,19 +92,15 @@ export function GardenPlot({flowers}:{flowers:Bloom[]}) {
     {!plot.length ? <div className="p-4 text-center">
       <p>Your first daisy grows after one full focus session.</p>
       <Link href="/focus" className="button primary mt-3">Start focus</Link>
-    </div> : <div className="px-4 py-1">
+    </div> : <div className={last>0?"px-4 py-1":undefined}>
       {last>0 && <div className="row">
         <IconButton label="Previous plot" disabled={!current} onClick={()=>setPage(current-1)}><ChevronLeft/></IconButton>
         <strong aria-live="polite">Plot {current+1} of {last+1}</strong>
         <IconButton label="Next plot" disabled={current===last} onClick={()=>setPage(current+1)}><ChevronRight/></IconButton>
       </div>}
-      <details>
-        <summary className="cursor-pointer py-3 font-bold">Flower journal · {plot.length===1?"#"+plot[0].ordinal:plot[0].ordinal+"–"+plot[plot.length-1].ordinal}</summary>
-        <ol className="divide-y divide-line pb-2 text-meta">{plot.map(f=><li key={f.id} className="row py-2">
-          <span><strong>#{f.ordinal} {f.species}</strong> · {subject(data,f.subjectId)?.name??"Unassigned"}</span>
-          <time dateTime={f.endedAt}>{new Date(f.endedAt).toLocaleString("en-US",{timeZone:zone,dateStyle:"medium",timeStyle:"short"})}</time>
-        </li>)}</ol>
-      </details>
+      <ul className="sr-only" aria-label="Flowers in this plot">
+        {plot.map(f=><li key={f.id}>{f.species}</li>)}
+      </ul>
     </div>}
   </section>;
 }
